@@ -1,14 +1,14 @@
-Wednesday Dec 2
-42 new roles today: 3 energy, 15 aero/space, 24 other, 4 internships
-- Applied Physics Laboratory University of Washington: Embedded Firmware Engineer | Onsite/hybrid | Seattle, WA | Full time
-- Avalanche Energy: High Voltage Engineer
-- Zap Energy: Mechanical Engineer - Pulsed Power
-- Shield AI: 2027 Summer Intern - Hardware Test, Mechanical Engineering - 6426
-- Amazon: RF Systems Validation Engineer, Amazon Leo
-- Amazon: PCB Design Engineer, Prime Air
-- Amazon: Lab Engineer II, Prime Air Vehicle Design, Modelling, & Test
-- Amazon: Equipment Operations Engineer, Leo Machine Shop
-...and 34 more
-Careers pages that changed: PACCAR, Turner Construction, Meta Reality Labs, Precision Castparts, Festo USA
-19 news stories about Seattle hardware companies raising money or expanding (News tab)
+Thursday Dec 3
+24 new roles today: 0 energy, 12 aero/space, 12 other, 2 internships
+- Shield AI: 2027 June Co-op - Electrical Engineering, Hardware Test - 6382
+- Amazon: Reliability Engineer, Amazon Leo
+- Amazon: Manufacturing Engineer, Amazon Leo, Solar Manufacturing Engineering
+- Amazon: Front-End Engineer, Amazon Leo
+- Amazon: Front-End Engineer II, AWS Agentic WorkSpaces - WorkSpaces Admin and Builder CX
+- Amazon: Front End Engineer II, Amazon Leo
+- Amazon: Front End Engineer II, Amazon Leo
+- Amazon: Front End Engineer II, Amazon Leo
+...and 16 more
+Careers pages that changed: PACCAR
+16 news stories about Seattle hardware companies raising money or expanding (News tab)
 Tap OK to open the full list.
