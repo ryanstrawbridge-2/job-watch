@@ -1,14 +1,14 @@
 Thursday Dec 3
-24 new roles today: 0 energy, 12 aero/space, 12 other, 2 internships
+34 new roles today: 0 energy, 21 aero/space, 13 other, 6 internships
 - Shield AI: 2027 June Co-op - Electrical Engineering, Hardware Test - 6382
+- Starfish Space: Satellite Systems Engineering Intern
+- Starfish Space: Mechanical Engineering Intern
+- Starfish Space: Guidance, Navigation and Control (GNC) Engineering Intern
+- Starfish Space: Electrical Engineering Intern
 - Amazon: Reliability Engineer, Amazon Leo
 - Amazon: Manufacturing Engineer, Amazon Leo, Solar Manufacturing Engineering
-- Amazon: Front-End Engineer, Amazon Leo
-- Amazon: Front-End Engineer II, AWS Agentic WorkSpaces - WorkSpaces Admin and Builder CX
-- Amazon: Front End Engineer II, Amazon Leo
-- Amazon: Front End Engineer II, Amazon Leo
-- Amazon: Front End Engineer II, Amazon Leo
-...and 16 more
-Careers pages that changed: PACCAR
-16 news stories about Seattle hardware companies raising money or expanding (News tab)
+- Amazon: Lab Operations & Integration Engineer, Amazon Leo OISL
+...and 26 more
+Careers pages that changed: PACCAR, Meta Reality Labs, Precision Castparts
+19 news stories about Seattle hardware companies raising money or expanding (News tab)
 Tap OK to open the full list.
