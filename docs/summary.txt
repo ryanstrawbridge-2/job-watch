@@ -1,5 +1,10 @@
 Sunday Dec 6
-1 new role today: 0 energy, 1 aero/space, 0 other
+6 new roles today: 0 energy, 1 aero/space, 5 other, 1 internship
 - Echodyne: Manufacturing Engineer II
-1 news story about Seattle hardware companies raising money or expanding (News tab)
+- Harper Engineering Company: Engineering Intern
+- Microsoft: Service Engineer II
+- Philips: System Engineer
+- Prime Air: In-Service Quality Engineer, Prime Air
+- Seattle Credit Union: Core Banking Integration Engineer
+9 news stories about Seattle hardware companies raising money or expanding (News tab)
 Tap OK to open the full list.
