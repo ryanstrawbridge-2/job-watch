@@ -1,7 +1,14 @@
 Tuesday Dec 8
-2 new roles today: 0 energy, 1 aero/space, 1 other
+12 new roles today: 0 energy, 8 aero/space, 4 other, 2 internships
+- Amazon: Applied Scientist Intern, Prime Air Flight Sciences — Vehicle Design, Modeling, & Test, Vehicle Design & Test, Prime Air-Dev
+- Amazon: Satellite GNC Engineer, Amazon Leo
+- Amazon: Hardware Development Engineer LEO, Early Career 2027, Early Career - 2027
+- Karman Space & Defense: Test Engineer II
+- Karman Space & Defense: Design Engineer II
+- SpaceX / Starlink: Hardware Development Electrical Engineer (Starlink Aviation)
 - SpaceX / Starlink: Electrical Hardware Engineer - Optical, Satellites (Starlink)
-- Overland AI: Electrical Engineer
-Careers pages that changed: Precision Castparts
-1 news story about Seattle hardware companies raising money or expanding (News tab)
+- TRIGO ADR Americas: Aerospace Automation Quality Engineer
+...and 4 more
+Careers pages that changed: PACCAR, Pacific Northwest National Laboratory, Meta Reality Labs, Precision Castparts
+9 news stories about Seattle hardware companies raising money or expanding (News tab)
 Tap OK to open the full list.
