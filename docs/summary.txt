@@ -1,11 +1,14 @@
 Thursday Dec 10
-7 new roles today: 0 energy, 0 aero/space, 7 other, 2 internships
+26 new roles today: 0 energy, 7 aero/space, 19 other, 3 internships
+- Amazon: Lab Engineer, Amazon Leo Field Integration and Test
+- Karman Space & Defense: Systems Engineer I
+- Karman Space & Defense: Electrical Engineer II
+- SpaceX / Starlink: Test Operations Engineer (Starlink)
+- SpaceX / Starlink: Manufacturing Engineer - Supplier Development, Optics & Optomechanical Systems (Starlink)
+- SpaceX / Starlink: Electrical On-orbit Hardware Reliability Engineer, Satellites (Starlink)
+- Stoke Space: Integration Responsible Engineer
 - Haley & Aldrich: Intern, Geotechnical Engineer
-- Meta: Research Scientist Intern, Soft Materials for Robotic Skins and Wearables (PhD)
-- Arup: Civil Engineer
-- CBRE: Building Engineer - HVAC 06A
-- Meta: Product Quality Engineer
-- Sigma Design: Opto-Mechanical Engineer
-- University of Washington: Research Scientist/Engineer 2: Foy Laboratory (Temporary)
-2 news stories about Seattle hardware companies raising money or expanding (News tab)
+...and 18 more
+Careers pages that changed: PACCAR, Meta Reality Labs, Precision Castparts
+9 news stories about Seattle hardware companies raising money or expanding (News tab)
 Tap OK to open the full list.
