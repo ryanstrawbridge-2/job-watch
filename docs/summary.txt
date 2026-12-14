@@ -1,13 +1,8 @@
-Sunday Dec 13
-10 new roles today: 1 energy, 3 aero/space, 6 other, 1 internship
-- GE Vernova: GE Vernova - Power Systems Intern - Summer 2027
-- GE Aerospace: Process Modeling Engineer
-- GE Aerospace: Process Intelligence Engineer
-- GE Aerospace: Industrial Edge / IIoT Engineer
-- Atwell: Civil Project Engineer - Land Development
-- Harper Engineering Company: Quality Engineer
+Monday Dec 14
+4 new roles today: 0 energy, 1 aero/space, 3 other
+- Lockheed Martin: Safety Engineer Associate - Early Career
+- Apple: AIML - LLM Inference Quality Engineer
+- Cleared IT Positions: Cleared AWS Infrastructure Migration Engineer
 - Meta: Production Systems Engineer, Fleet Strategy
-- Meta: Product Quality Engineer, MTIA
-...and 2 more
-4 news stories about Seattle hardware companies raising money or expanding (News tab)
+1 news story about Seattle hardware companies raising money or expanding (News tab)
 Tap OK to open the full list.
