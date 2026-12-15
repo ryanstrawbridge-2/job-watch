@@ -1,8 +1,14 @@
-Monday Dec 14
-4 new roles today: 0 energy, 1 aero/space, 3 other
-- Lockheed Martin: Safety Engineer Associate - Early Career
-- Apple: AIML - LLM Inference Quality Engineer
-- Cleared IT Positions: Cleared AWS Infrastructure Migration Engineer
-- Meta: Production Systems Engineer, Fleet Strategy
-1 news story about Seattle hardware companies raising money or expanding (News tab)
+Tuesday Dec 15
+19 new roles today: 0 energy, 8 aero/space, 11 other, 2 internships
+- Amazon: Aerospace Manufacturing Engineer Intern - Summer 2027
+- Interlune: Lunar Science Intern - Geospatial Tool Development
+- Amazon: ERP Test Automation Engineer, Amazon Leo SAP Enterprise Technology and Infrastructure
+- Amazon: Antenna Systems Engineer, Amazon Leo Antenna Development
+- Anduril: System Safety Engineer
+- Anduril Industries: System Safety Engineer
+- Cowboy Space: Tooling Design Engineer (Early Career I)
+- Kapta Space: Systems Engineer
+...and 11 more
+Careers pages that changed: PACCAR, Meta Reality Labs, Precision Castparts
+7 news stories about Seattle hardware companies raising money or expanding (News tab)
 Tap OK to open the full list.
