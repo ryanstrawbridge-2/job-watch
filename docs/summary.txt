@@ -1,14 +1,14 @@
 Tuesday Dec 15
-19 new roles today: 0 energy, 8 aero/space, 11 other, 2 internships
+25 new roles today: 0 energy, 11 aero/space, 14 other, 2 internships
 - Amazon: Aerospace Manufacturing Engineer Intern - Summer 2027
 - Interlune: Lunar Science Intern - Geospatial Tool Development
+- Amazon: Production Test Engineer, Amazon Leo, Propulsion - Production Test
+- Amazon: Manufacturing Process Engineer, Leo Decks
+- Amazon: Manufacturing FLS Engineer 2nd Shift, Leo Decks
 - Amazon: ERP Test Automation Engineer, Amazon Leo SAP Enterprise Technology and Infrastructure
 - Amazon: Antenna Systems Engineer, Amazon Leo Antenna Development
 - Anduril: System Safety Engineer
-- Anduril Industries: System Safety Engineer
-- Cowboy Space: Tooling Design Engineer (Early Career I)
-- Kapta Space: Systems Engineer
-...and 11 more
+...and 17 more
 Careers pages that changed: PACCAR, Meta Reality Labs, Precision Castparts
-7 news stories about Seattle hardware companies raising money or expanding (News tab)
+12 news stories about Seattle hardware companies raising money or expanding (News tab)
 Tap OK to open the full list.
