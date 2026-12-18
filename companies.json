@@ -51,7 +51,8 @@
       "wd": "wd5",
       "site": "BlueOrigin",
       "sector": "aero",
-      "max_per_term": 1200
+      "max_per_term": 1200,
+      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
     },
     {
       "name": "SpaceX / Starlink",
@@ -118,7 +119,8 @@
       "tenant": "boeing",
       "wd": "wd1",
       "site": "EXTERNAL_CAREERS",
-      "sector": "aero"
+      "sector": "aero",
+      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
     },
     {
       "name": "Janicki Industries",
@@ -175,7 +177,8 @@
       "tenant": "philips",
       "wd": "wd3",
       "site": "jobs-and-careers",
-      "sector": "other"
+      "sector": "other",
+      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
     },
     {
       "name": "Genie (Terex)",
@@ -221,7 +224,8 @@
         "engineer Lynnwood",
         "intern Washington"
       ],
-      "max_per_term": 200
+      "max_per_term": 200,
+      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
     },
     {
       "name": "Collins Aerospace / RTX",
@@ -241,7 +245,8 @@
         "engineer Lynnwood",
         "intern Washington"
       ],
-      "max_per_term": 200
+      "max_per_term": 200,
+      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
     },
     {
       "name": "CACI (incl. Amergint, Bothell)",
@@ -261,7 +266,8 @@
         "engineer Lynnwood",
         "intern Washington"
       ],
-      "max_per_term": 200
+      "max_per_term": 200,
+      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
     },
     {
       "name": "Leidos",
@@ -281,7 +287,8 @@
         "engineer Lynnwood",
         "intern Washington"
       ],
-      "max_per_term": 200
+      "max_per_term": 200,
+      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
     },
     {
       "name": "General Dynamics IT (JBLM)",
@@ -289,7 +296,8 @@
       "ats": "workday",
       "tenant": "gdit",
       "wd": "wd5",
-      "site": "External_Career_Site"
+      "site": "External_Career_Site",
+      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
     },
     {
       "name": "Universal Avionics (Redmond)",
@@ -343,7 +351,8 @@
         "engineer Lynnwood",
         "intern Washington"
       ],
-      "max_per_term": 200
+      "max_per_term": 200,
+      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
     },
     {
       "name": "Anduril (Seattle)",
@@ -633,7 +642,8 @@
       "ats": "workday",
       "tenant": "nvidia",
       "wd": "wd5",
-      "site": "NVIDIAExternalCareerSite"
+      "site": "NVIDIAExternalCareerSite",
+      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
     },
     {
       "name": "Pfizer (Seagen Bothell)",
@@ -649,7 +659,8 @@
       "ats": "workday",
       "tenant": "bristolmyerssquibb",
       "wd": "wd5",
-      "site": "BMS"
+      "site": "BMS",
+      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
     },
     {
       "name": "Thermo Fisher Scientific (Bothell)",
@@ -657,7 +668,8 @@
       "ats": "workday",
       "tenant": "thermofisher",
       "wd": "wd5",
-      "site": "ThermoFisherCareers"
+      "site": "ThermoFisherCareers",
+      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
     },
     {
       "name": "T-Mobile (Bellevue)",
@@ -665,7 +677,8 @@
       "ats": "workday",
       "tenant": "tmobile",
       "wd": "wd1",
-      "site": "External"
+      "site": "External",
+      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
     },
     {
       "name": "Danaher (Bothell site)",
@@ -673,7 +686,8 @@
       "ats": "workday",
       "tenant": "danaher",
       "wd": "wd1",
-      "site": "DanaherJobs"
+      "site": "DanaherJobs",
+      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
     },
     {
       "name": "AGC Biologics (Bothell)",
@@ -681,7 +695,8 @@
       "ats": "workday",
       "tenant": "agcbio",
       "wd": "wd5",
-      "site": "agcbio_careers"
+      "site": "agcbio_careers",
+      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
     },
     {
       "name": "Greenpoint Technologies",
@@ -701,7 +716,8 @@
       "ats": "workday",
       "tenant": "onehealthineers",
       "wd": "wd3",
-      "site": "SHSJB"
+      "site": "SHSJB",
+      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
     },
     {
       "name": "Qualcomm (Redmond/Seattle)",
@@ -722,7 +738,8 @@
       "ats": "workday",
       "tenant": "uw",
       "wd": "wd5",
-      "site": "UWHires"
+      "site": "UWHires",
+      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
     },
     {
       "name": "Cascade Engineering Services (Redmond)",
@@ -915,18 +932,6 @@
       "ats": "dejobs_all",
       "via": "mac",
       "sector": "other"
-    },
-    {
-      "name": "Parker Hannifin (Exotic Metals Forming, Kent)",
-      "aliases": [
-        "Parker Hannifin",
-        "Parker Aerospace",
-        "Exotic Metals Forming"
-      ],
-      "ats": "talemetry",
-      "host": "parkercareers.ttcportals.com",
-      "sector": "aero",
-      "via": "mac"
     },
     {
       "name": "Nautilus Biotechnology (Seattle)",

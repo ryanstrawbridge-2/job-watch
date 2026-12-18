@@ -10,7 +10,7 @@ Runs on GitHub Actions twice a day (.github/workflows/watch.yml).
 Companies and filters live in companies.json. History lives in data/seen.json.
 """
 import geo
-import html, json, os, re, subprocess, sys, time, urllib.parse
+import html, json, os, re, subprocess, sys, threading, time, urllib.parse
 from datetime import datetime, timedelta
 from concurrent.futures import ThreadPoolExecutor
 from zoneinfo import ZoneInfo
@@ -74,6 +74,39 @@ OTHER_STATE = re.compile(r'(,|-|\s)\s*(' + '|'.join(_STATES) + r')\b(?!\w)|\b(' 
 
 
 # ---------- fetching ----------
+class Blocked(RuntimeError):
+    """The site answered 'too many requests' or put up a bot check. We stop for this run rather than retry."""
+
+
+WD_PAUSE = 1.5      # seconds between Workday requests; Workday's Cloudflare blocks bursts
+WD_BLOCKED = threading.Event()  # set once any Workday board says slow down; the rest wait for the next run
+WD_LOCK = threading.Lock()       # one Workday request at a time across all boards (they share one Cloudflare)
+
+
+def wd_post(url, data):
+    with WD_LOCK:
+        if WD_BLOCKED.is_set():
+            raise Blocked('Workday asked us to slow down earlier this run; will try again next run')
+        time.sleep(WD_PAUSE)
+        return _wd_post(url, data)
+
+
+def _wd_post(url, data):
+    cmd = ['curl', '-s', '-L', '-m', '40', '-A', UA, '-H', 'Accept: application/json', '-w', '\n%{http_code}']
+    if data is not None:
+        cmd += ['-X', 'POST', '-H', 'Content-Type: application/json', '-d', json.dumps(data)]
+    for attempt in range(2):
+        r = subprocess.run(cmd + [url], capture_output=True, text=True)
+        body, _, code = r.stdout.rpartition('\n')
+        if code in ('429', '403'):
+            WD_BLOCKED.set()
+            raise Blocked(f'Workday said slow down (HTTP {code}); will try again next run')
+        if r.returncode == 0 and code == '200':
+            return json.loads(body)
+        time.sleep(10)
+    raise RuntimeError(f'fetch failed (curl exit {r.returncode}, HTTP {code or "none"})')
+
+
 def curl(url, data=None, timeout=40):
     cmd = ['curl', '-s', '-f', '-L', '-m', str(timeout), '-A', UA, '-H', 'Accept: application/json']
     if data is not None:
@@ -132,7 +165,9 @@ def workday_local_facets(api):
     """Workday's own location filter, narrowed to Seattle-area sites, so big boards (Blue Origin has
     ~1,850 engineering postings) aren't cut off by the per-term cap. {} if the board has no usable one."""
     try:
-        d = curl(api, data={"limit": 1, "offset": 0, "searchText": "", "appliedFacets": {}})
+        d = wd_post(api, data={"limit": 1, "offset": 0, "searchText": "", "appliedFacets": {}})
+    except Blocked:
+        raise
     except Exception:
         return {}
     found = {}
@@ -161,10 +196,12 @@ def workday(c, cache):
     api = f"https://{t}.{wd}.myworkdayjobs.com/wday/cxs/{t}/{site}/jobs"
     seen = {}
     facets = workday_local_facets(api)
-    for term in c.get('search_terms', CFG['workday_terms']):
+    # with the Seattle-area location filter on, per-city search terms are redundant: use the short list
+    terms = CFG['workday_terms'] if facets else c.get('search_terms', CFG['workday_terms'])
+    for term in terms:
         off, total = 0, None
         while off < c.get('max_per_term', 600 if not facets else 2000):
-            d = curl(api, data={"limit": 20, "offset": off, "searchText": term, "appliedFacets": facets})
+            d = wd_post(api, data={"limit": 20, "offset": off, "searchText": term, "appliedFacets": facets})
             posts = d.get('jobPostings', [])
             if total is None:  # Workday only reports the total on the first page
                 total = d.get('total', 0)
@@ -174,14 +211,15 @@ def workday(c, cache):
             off += 20
             if not posts or off >= total:
                 break
-            time.sleep(0.2)
     for v in seen.values():  # "3 Locations" -> look up the real sites (cached), only for titles that pass
         if title_ok(v[1]) and local_ok(v[2]) is None:
             key = f"{t}{v[0]}"
             if key not in cache:
                 try:
-                    info = curl(f"https://{t}.{wd}.myworkdayjobs.com/wday/cxs/{t}/{site}{v[0]}")['jobPostingInfo']
+                    info = wd_post(f"https://{t}.{wd}.myworkdayjobs.com/wday/cxs/{t}/{site}{v[0]}", None)['jobPostingInfo']
                     cache[key] = '; '.join([info.get('location', '')] + (info.get('additionalLocations') or []))
+                except Blocked:
+                    break
                 except Exception:
                     continue
             v[2] = cache[key]
@@ -324,37 +362,6 @@ def dejobs_all(c, cache):
     return out
 
 
-def browser_json(url):
-    """Fetch JSON through headless Chrome, which gets past Cloudflare-style bot checks. Mac only."""
-    prof = os.path.expanduser('~/Library/Application Support/job-watch/chrome')
-    os.makedirs(prof, exist_ok=True)
-    chrome = next((p for p in ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'] if os.path.exists(p)), None)
-    if not chrome:
-        raise RuntimeError('no browser available')
-    r = subprocess.run([chrome, '--headless=new', '--disable-gpu', f'--user-data-dir={prof}', '--virtual-time-budget=20000',
-                        '--user-agent=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36',
-                        '--dump-dom', url], capture_output=True, text=True, timeout=120)
-    m = re.search(r'(?s)<pre[^>]*>(.*)</pre>', r.stdout)
-    if not m:
-        raise RuntimeError('browser fetch returned no JSON')
-    return json.loads(html.unescape(m.group(1)))
-
-
-def talemetry(c, cache):
-    """Talemetry career sites (Parker Hannifin): /jobs/search.json, behind a bot check, so read through Chrome."""
-    out, page = [], 1
-    while page <= 40:
-        d = browser_json(f"https://{c['host']}/jobs/search.json?per_page=100&page={page}")
-        for j in d.get('entries', []):
-            l = j.get('location') or {}
-            out.append((j['id'], j['title'], f"{(l.get('locality') or '').title()}, {l.get('region_abbr') or ''}",
-                        f"https://{c['host']}/jobs/{j['id']}-{j.get('permalink', '')}"))
-        if page * 100 >= d.get('total_entries', 0):
-            break
-        page += 1
-    return out
-
-
 def adzuna(c, cache):
     """Adzuna job search (collects postings from company sites and other boards).
     Needs ADZUNA_APP_ID / ADZUNA_APP_KEY (GitHub secrets); skipped quietly without them."""
@@ -407,7 +414,7 @@ def adp(c, cache):
     return out
 
 
-FETCH = dict(adp=adp, adzuna=adzuna, talemetry=talemetry, dejobs_all=dejobs_all, dejobs=dejobs, json=jsonfeed, gem=gem, smartrecruiters=smartrecruiters, workable=workable, eightfold=eightfold, oracle=oracle, greenhouse=greenhouse, ashby=ashby, lever=lever, breezy=breezy, rippling=rippling, ukg=ukg, workday=workday, amazon=amazon)
+FETCH = dict(adp=adp, adzuna=adzuna, dejobs_all=dejobs_all, dejobs=dejobs, json=jsonfeed, gem=gem, smartrecruiters=smartrecruiters, workable=workable, eightfold=eightfold, oracle=oracle, greenhouse=greenhouse, ashby=ashby, lever=lever, breezy=breezy, rippling=rippling, ukg=ukg, workday=workday, amazon=amazon)
 
 
 def sector_of(c, title):
@@ -431,8 +438,8 @@ def watched_by_board(company):
     if _WATCH is None:
         _WATCH = {}
         for c in CFG['companies']:
-            if c['ats'] in ('dejobs_all', 'adzuna'):
-                continue
+            if c['ats'] in ('dejobs_all', 'adzuna') or c.get('blocked'):
+                continue  # blocked boards: let the statewide feeds fill in their roles
             for n in [c['name'], c.get('company', '')] + c.get('aliases', []):
                 k = _ckey(n.split(' / ')[0])
                 if len(k) >= 3:
@@ -771,7 +778,11 @@ def shown_location(job):
 def write_data(state, run_id, failed, soft=()):
     """docs/jobs.json: everything the phone app shows."""
     # still open = seen this run, or its board couldn't be checked this run
-    open_jobs = [j for j in state['seen'].values() if j.get('last_seen') == run_id or j['company'] in failed or j['company'] in soft]
+    # boards we no longer read (bot check): keep what we found for two weeks after it was last confirmed
+    blocked = {c['name'] for c in CFG['companies'] if c.get('blocked')}
+    recent = (now().replace(tzinfo=None) - timedelta(days=14)).isoformat()
+    open_jobs = [j for j in state['seen'].values() if j.get('last_seen') == run_id or j['company'] in failed or j['company'] in soft
+                 or (j['company'] in blocked and j.get('last_seen', '') >= recent)]
     jobs = [dict(company=j['company'], title=j['title'], url=j['url'], sector=j['sector'],
                  location=shown_location(j),
                  intern=is_intern(j['title']), level=level_of(j['title']), miles=job_miles(j),
@@ -811,7 +822,6 @@ def careers_url(c):
         amazon=lambda: 'https://www.amazon.jobs/en/search?loc_query=Seattle%2C+WA',
         smartrecruiters=lambda: f"https://careers.smartrecruiters.com/{c.get('slug')}",
         workable=lambda: f"https://apply.workable.com/{c.get('slug')}/",
-        talemetry=lambda: f"https://{c.get('host')}/jobs/search",
         adp=lambda: f"https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid={c.get('cid')}&ccId={c.get('ccId')}&lang=en_US",
         dejobs=lambda: 'https://dejobs.org/jobs/?' + urllib.parse.urlencode({'location': 'WA', 'q': c.get('company', '')}),
         gem=lambda: f"https://jobs.gem.com/{c.get('slug')}",
@@ -828,12 +838,15 @@ MAC = os.path.join(STATE_DIR, 'mac.json')
 
 
 def run_mac():
-    mac = [c for c in CFG['companies'] if c.get('via') == 'mac']
-    with ThreadPoolExecutor(4) as ex:
+    mac = [c for c in CFG['companies'] if c.get('via') == 'mac' and not c.get('blocked')]
+    with ThreadPoolExecutor(4) as ex:  # Workday boards still go one request at a time (WD_LOCK)
         res = list(ex.map(check, [(c, {}) for c in mac]))
     for name, total, hits, err in res:
         log(f'{name}: ' + (f'ERROR {err}' if err else f'{total} postings, {len(hits)} match'))
     os.makedirs(STATE_DIR, exist_ok=True)
+    if not any(r[3] is None for r in res):
+        log('every board failed (offline?); keeping the previous mac.json')
+        return
     json.dump(dict(fetched=now().isoformat(timespec='minutes'), results=res), open(MAC, 'w'), separators=(',', ':'))
 
 
@@ -865,8 +878,8 @@ def main():
     state.setdefault('baseline_date', today)
     run_id = now().replace(tzinfo=None).isoformat(timespec='seconds')
 
-    cloud = [c for c in CFG['companies'] if c.get('via') != 'mac']
-    mac = [c for c in CFG['companies'] if c.get('via') == 'mac']
+    cloud = [c for c in CFG['companies'] if c.get('via') != 'mac' and not c.get('blocked')]
+    mac = [c for c in CFG['companies'] if c.get('via') == 'mac' and not c.get('blocked')]
     with ThreadPoolExecutor(8) as ex:
         results = list(ex.map(check, [(c, state['locs']) for c in cloud]))
         page_results = list(ex.map(check_page, CFG['manual']))
