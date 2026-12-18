@@ -71,17 +71,18 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 84px)}
 .grp{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:18px 2px 8px;display:flex;gap:6px}
 .grp .n{font-weight:500;color:var(--faint)}
 .cards{display:flex;flex-direction:column;gap:8px;list-style:none;margin:0;padding:0}
-.card{position:relative;display:flex;gap:12px;background:var(--card);box-shadow:var(--shadow);border-radius:12px;padding:12px 8px 12px 12px}
+.card{position:relative;display:flex;gap:8px;background:var(--card);box-shadow:var(--shadow);border-radius:12px;padding:12px 6px 12px 16px}
 .logo{flex:none;width:44px;height:44px;border-radius:9px;display:grid;place-items:center;font-weight:700;font-size:15px;letter-spacing:.02em;background:var(--otherBg);color:var(--other)}
 .logo.energy{background:var(--energyBg);color:var(--energy)}
 .logo.aero{background:var(--aeroBg);color:var(--aero)}
 .cbody{flex:1;min-width:0}
-.title{color:var(--link);font-weight:650;font-size:15.5px;line-height:1.3;text-decoration:none;display:block}
+.title{color:var(--link);font-weight:650;font-size:16.5px;line-height:1.3;text-decoration:none;display:block}
 .title::after{content:"";position:absolute;inset:0;border-radius:12px}
 .card.seen .title{color:var(--muted)}
-.co{font-size:14px;margin-top:2px;color:var(--fg)}
+.co{font-size:16px;font-weight:500;margin-top:2px;color:var(--fg)}
 .loc{font-size:14px;color:var(--muted);margin-top:1px}
-.meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;margin-top:7px}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;margin-top:4px}
+.meta:empty{display:none}
 .tag{font-size:12.5px;font-weight:650;padding:2px 7px;border-radius:6px;background:var(--otherBg);color:var(--other)}
 .tag.intern{background:var(--internBg);color:var(--intern)}
 .tag.entry{background:var(--entryBg);color:var(--entry)}
@@ -90,7 +91,7 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 84px)}
 .tag.aero{background:var(--aeroBg);color:var(--aero)}
 .tag.new{background:var(--new);color:#fff}
 .found{font-size:13px;color:var(--faint)}
-.found .newtxt{color:var(--new);font-weight:650}
+.newtxt{color:var(--new);font-weight:650}
 .acts{display:flex;flex-direction:column;gap:0;flex:none;position:relative;z-index:1;margin:-4px 0}
 .act{border:0;background:none;color:var(--faint);width:40px;height:40px;display:grid;place-items:center;border-radius:8px}
 .act:active{background:var(--bg)}
@@ -366,17 +367,12 @@ function card(j, grouped) {
   const where = grp ? `${shortLoc(j.location).replace(/ \+\d+ more$/, '') || 'Several sites'} + ${grp.length - 1} more posting${grp.length > 2 ? 's' : ''}` : (shortLoc(j.location) || 'Location not listed');
   const loc = [where, dist].filter(Boolean).join(' · ');
   const seen = viewed.has(j.id);
-  const tags = [];
-  if (LEVEL_TAG[j.level]) tags.push(`<span class="tag ${j.level}">${LEVEL_TAG[j.level]}</span>`);
-  if (j.sector !== 'other') tags.push(`<span class="tag ${j.sector}">${SECT_SHORT[j.sector]}</span>`);
   const sv = saved.has(j.id), hd = isHid(j);
   return `<li class="card${seen ? ' seen' : ''}" data-id="${esc(j.id)}" data-ids="${esc(JSON.stringify((grp || [j]).map((x) => x.id)))}">
-    <div class="logo ${j.sector}" aria-hidden="true">${esc(initials(j.company))}</div>
     <div class="cbody">
       <a class="title" href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.title)}</a>
       <div class="co">${esc(coName(j.company))}</div>
-      <div class="loc" title="${esc(j.location)}">${esc(loc)}</div>
-      <div class="meta">${tags.join('')}${(() => { const bits = [nw ? '<span class="newtxt">New</span>' : '', grouped ? '' : foundLabel(j), seen ? 'Viewed' : '', via(j).replace(/^ · /, '')].filter(Boolean); return bits.length ? `<span class="found">${bits.join(' · ')}</span>` : ''; })()}</div>
+      <div class="loc" title="${esc(j.location)}">${[esc(loc), nw ? '<span class="newtxt">New</span>' : '', grouped ? '' : foundLabel(j), seen ? 'Viewed' : ''].filter(Boolean).join(' · ')}</div>
     </div>
     <div class="acts">
       <button class="act${sv ? ' on' : ''}" data-act="save" aria-label="${sv ? 'Unsave' : 'Save'}" aria-pressed="${sv}">${icon('bookmark')}</button>
@@ -439,24 +435,11 @@ function viewJobs() {
   let h = '';
   const n = activeCount() + (q ? 1 : 0);
   h += `<div class="bar"><span><b>${jobs.length.toLocaleString()}</b> ${jobs.length === 1 ? 'role' : 'roles'}${n ? '' : ' within 50 mi of Seattle'}</span>${n ? '<button class="link" data-clear="1">Clear filters</button>' : `<button class="link" data-open="sort">Sort: ${SORTS.find((s) => s[0] === F.sort)[1].replace(/^./, (c) => c.toLowerCase())}</button>`}</div>`;
-  if (!store.get('tipSwipe', false) && jobs.length) h += `<div class="tip"><span>Swipe a role left to hide it, or right to save it.</span><button data-tip="1">Got it</button></div>`;
-  if (F.date !== 'visit' && !q) {
-    const fresh = data.jobs.filter((j) => passes(j, F, 'date') && isNew(j)).length;
-    if (fresh) h += `<button class="banner" data-date="visit"><i class="dot"></i><span><b>${fresh} new</b> since ${known ? 'your last visit' : 'yesterday'}${lastOpen ? ' (' + new Date(lastOpen).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + ')' : ''}</span>${icon('right', 'sm')}</button>`;
-  }
-  if (!q && !F.companies.length && (F.date === 'any' || F.date === 'visit')) {
-    const cutoff = daysAgo(14);
-    const pc = data.pages.filter((p) => p.changed && p.changed >= cutoff && (!F.sectors.length || F.sectors.includes(p.sector))).sort((a, b) => b.changed.localeCompare(a.changed));
-    if (pc.length) h += `<details class="box"><summary>${pc.length} careers ${pc.length === 1 ? 'page' : 'pages'} changed in the last 2 weeks${icon('right', 'sm')}</summary>
-      <p class="note" style="margin:0 0 6px">These companies don't have a job board this app can read. Their careers page changed, so something may have been posted.</p>
-      <ul class="plist">${pc.map((p) => `<li><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a><div class="sub">Changed ${foundLabel({ first_seen: p.changed }).replace('Found ', '').toLowerCase()}${(p.added || []).length ? ' · ' + esc([...new Set(p.added)].slice(0, 3).join(', ').slice(0, 120)) : ''}</div></li>`).join('')}</ul></details>`;
-  }
   if (!jobs.length) {
     h += `<div class="empty"><b>No roles match</b>${F.date === 'visit' ? 'Nothing new since your last visit. The boards are checked twice a day.' : 'Try removing a filter or widening the distance.'}</div>`;
   } else {
     h += listHtml(jobs, F.sort === 'new');
   }
-  if (data.failed && data.failed.length) h += `<details class="box"><summary class="warn">${data.failed.length} board${data.failed.length > 1 ? 's' : ''} couldn't be checked last time${icon('right', 'sm')}</summary><p class="note" style="margin:0 0 12px">${esc(data.failed.map((x) => x.replace(/\s*\(.*\)/, '')).join(', '))}. Their roles stay listed until the next good check.</p></details>`;
   return h + footer();
 }
 function viewSaved() {
@@ -496,6 +479,14 @@ function viewCompanies() {
   const open = {};
   for (const j of data.jobs) if (!isHid(j)) open[j.company] = (open[j.company] || 0) + 1;
   let h = '';
+  if (!w.length) {
+    const cutoff = daysAgo(14);
+    const pc = data.pages.filter((p) => p.changed && p.changed >= cutoff && true).sort((a, b) => b.changed.localeCompare(a.changed));
+    if (pc.length) h += `<details class="box"><summary>${pc.length} careers ${pc.length === 1 ? 'page' : 'pages'} changed in the last 2 weeks${icon('right', 'sm')}</summary>
+      <p class="note" style="margin:0 0 6px">These companies don't have a job board this app can read. Their careers page changed, so something may have been posted.</p>
+      <ul class="plist">${pc.map((p) => `<li><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a><div class="sub">Changed ${foundLabel({ first_seen: p.changed }).replace('Found ', '').toLowerCase()}${(p.added || []).length ? ' · ' + esc([...new Set(p.added)].slice(0, 3).join(', ').slice(0, 120)) : ''}</div></li>`).join('')}</ul></details>`;
+  }
+  if (data.failed && data.failed.length) h += `<details class="box"><summary class="warn">${data.failed.length} board${data.failed.length > 1 ? 's' : ''} couldn't be checked last time${icon('right', 'sm')}</summary><p class="note" style="margin:0 0 12px">${esc(data.failed.map((x) => x.replace(/\s*\(.*\)/, '')).join(', '))}. Their roles stay listed until the next good check.</p></details>`;
   for (const sec of ['energy', 'aero', 'other']) {
     if (coSector !== 'all' && coSector !== 'open' && coSector !== sec) continue;
     const cos = data.companies.filter((c) => c.sector === sec && ok(c) && !/sweep|search\)/i.test(c.name) && (coSector !== 'open' || open[c.name])).sort((a, b) => ((open[b.name] || 0) - (open[a.name] || 0)) || a.name.localeCompare(b.name));
@@ -671,7 +662,6 @@ $('list').addEventListener('click', (e) => {
   if (a) { const c = a.closest('.card'); viewed.add(c.dataset.id); store.set('viewed', [...viewed].slice(-3000)); setTimeout(() => { c.classList.add('seen'); }, 400); return; }
   if (e.target.id === 'more') { limit += 60; render(); return; }
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.tip) { store.set('tipSwipe', true); b.closest('.tip').remove(); return; }
   if (b.dataset.clear) { $('q').value = ''; return commit(Object.assign({}, DEFAULTS)); }
   if (b.dataset.open) return openSheet(b.dataset.open);
   if (b.dataset.date) return commit(Object.assign({}, F, { date: b.dataset.date }));
