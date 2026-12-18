@@ -79,13 +79,13 @@ class Blocked(RuntimeError):
 
 
 WD_PAUSE = 1.5      # seconds between Workday requests; Workday's Cloudflare blocks bursts
-WD_BLOCKED = threading.Event()  # set once any Workday board says slow down; the rest wait for the next run
+WD_BLOCKED = set()              # Workday sites (hosts) that said slow down this run; we leave them until the next run
 WD_LOCK = threading.Lock()       # one Workday request at a time across all boards (they share one Cloudflare)
 
 
 def wd_post(url, data):
     with WD_LOCK:
-        if WD_BLOCKED.is_set():
+        if urllib.parse.urlsplit(url).netloc in WD_BLOCKED:
             raise Blocked('Workday asked us to slow down earlier this run; will try again next run')
         time.sleep(WD_PAUSE)
         return _wd_post(url, data)
@@ -99,7 +99,7 @@ def _wd_post(url, data):
         r = subprocess.run(cmd + [url], capture_output=True, text=True)
         body, _, code = r.stdout.rpartition('\n')
         if code in ('429', '403'):
-            WD_BLOCKED.set()
+            WD_BLOCKED.add(urllib.parse.urlsplit(url).netloc)
             raise Blocked(f'Workday said slow down (HTTP {code}); will try again next run')
         if r.returncode == 0 and code == '200':
             return json.loads(body)
