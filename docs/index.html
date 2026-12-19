@@ -245,7 +245,6 @@ const DISC = [
   ['mfg', 'Manufacturing & quality', /manufactur|production|process|industrial|automation|quality|supplier|reliability|weld|additive|machin|composite|\bnc\b|operational excellence|materials/i],
   ['test', 'Test & integration', /test|integration|validation|verification|commissioning|\blab\b|\bi&t\b|\bai&t\b/i],
   ['sys', 'Systems, GNC & controls', /systems? engineer|\bgnc\b|guidance|navigation|mission|controls?\b|robotic|mechatronic/i],
-  ['civil', 'Civil, structural & construction', /civil|structural|geotech|transportation|water|environmental|construction|project engineer|field engineer|bridge|land develop|building|\beit\b|in training|fire protection|traffic|rail/i],
 ];
 const discOf = (j) => (j._disc ??= DISC.filter((d) => d[2].test(j.title)).map((d) => d[0]).concat([]).filter(Boolean));
 

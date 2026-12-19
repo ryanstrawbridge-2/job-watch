@@ -37,6 +37,8 @@ def title_ok(title):
         title = re.sub(r'\(?\bstaff\b\)?', '', title, flags=re.I)  # "Entry-Level (Staff) Geotechnical Engineer"
     if F['exclude'].search(title):
         return False
+    if F['off_field'].search(title) and not F['keep_field'].search(title):
+        return False  # civil and electrical roles, unless the title also names a mechanical-side field
     if F['engineer'].search(title):
         return True
     if F['intern'].search(title):  # "Mechanical Intern", or a bare "Internship 2027"
