@@ -2,10 +2,11 @@ Saturday Dec 19
 7 new roles today: 0 energy, 1 aero/space, 6 other
 - Puget Sound Naval Shipyard: GENERAL ENGINEER
 - ALTEN Technology: Testing and Commissioning Engineer
-- EPC STAFF Acquisition and Development, LLC: Mechanical Engineer (MEP)
-- Evergreen Fire and Security: Project Engineer
+- Alten USA: Test and Commissioning Engineer
+- Cochran Inc.: Project Engineer (Technologies)
 - Microsoft: Silicon Engineer - Design for Testability (DFT)
 - Microsoft: Optical Engineer, Hardware
-- Systemart LLC: Manufacturing Engineer
+- Purple Drive Technologies LLC: System Reliability Engineer
+Careers pages that changed: PACCAR
 4 news stories about Seattle hardware companies raising money or expanding (News tab)
 Tap OK to open the full list.
