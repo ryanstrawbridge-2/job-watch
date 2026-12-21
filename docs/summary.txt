@@ -1,10 +1,11 @@
-Sunday Dec 20
-6 new roles today: 0 energy, 0 aero/space, 6 other, 1 internship
-- Ryan Companies: Field Engineer Intern
-- ALTEN Technology: Test and Commissioning Engineer
-- Elite Executive Solutions: Mechanical Engineer
-- Elite Executive Solutions: Mechanical Design Engineer
-- Hypertherm Associates: Manufacturing Process Engineer
-- Keller North America, Inc.: Field Engineer
-9 news stories about Seattle hardware companies raising money or expanding (News tab)
+Monday Dec 21
+6 new roles today: 0 energy, 3 aero/space, 3 other
+- Amazon: Avionics Hardware Test Engineer, Amazon Leo
+- SpaceX / Starlink: Process Engineer, MCM Manufacturing - Satellites (Starlink)
+- SpaceX / Starlink: Mechanical Engineer - Optical, Satellites (Starlink)
+- AIM Intelligent Machines: Field Engineer
+- Amazon: PCBA Manufacturing Test Engineer, PCBA Manufacturing and Test Engineering
+- Liberty Electric: Project Engineer / Assistant PM
+Careers pages that changed: Meta Reality Labs
+4 news stories about Seattle hardware companies raising money or expanding (News tab)
 Tap OK to open the full list.
