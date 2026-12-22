@@ -1,14 +1,11 @@
-Monday Dec 21
-13 new roles today: 0 energy, 8 aero/space, 5 other, 1 internship
-- Crane Aerospace: Industrial Engineering Intern
-- Amazon: Avionics Hardware Test Engineer, Amazon Leo
-- Cowboy Space: GNC Engineer
-- Honeywell Aerospace: Systems Engineer II
-- Honeywell Aerospace: Project Engineer II
-- SpaceX / Starlink: RFIC Design Engineer (RFIC Engineering)
-- SpaceX / Starlink: Process Engineer, MCM Manufacturing - Satellites (Starlink)
-- SpaceX / Starlink: Mechanical Engineer - Optical, Satellites (Starlink)
-...and 5 more
-Careers pages that changed: PACCAR, Meta Reality Labs
-6 news stories about Seattle hardware companies raising money or expanding (News tab)
+Tuesday Dec 22
+6 new roles today: 0 energy, 0 aero/space, 6 other
+- Amazon: Quality Assurance Engineer I, Global Logistics Tech, Quality Assurance
+- Amazon: Dynamics Test Engineer, Dynamic Testing
+- Jacobs: Process-Mechanical Engineer
+- Microsoft: Mechanical Engineer
+- Qnity Electronics: Slurry Process Engineer
+- Systemart LLC: 6K8CI2-Systems Engineer 2 - 62P-Crew Station Design & Integration (70443-1)
+Careers pages that changed: PACCAR, Precision Castparts
+5 news stories about Seattle hardware companies raising money or expanding (News tab)
 Tap OK to open the full list.
