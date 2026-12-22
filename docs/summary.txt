@@ -1,11 +1,14 @@
 Monday Dec 21
-6 new roles today: 0 energy, 3 aero/space, 3 other
+13 new roles today: 0 energy, 8 aero/space, 5 other, 1 internship
+- Crane Aerospace: Industrial Engineering Intern
 - Amazon: Avionics Hardware Test Engineer, Amazon Leo
+- Cowboy Space: GNC Engineer
+- Honeywell Aerospace: Systems Engineer II
+- Honeywell Aerospace: Project Engineer II
+- SpaceX / Starlink: RFIC Design Engineer (RFIC Engineering)
 - SpaceX / Starlink: Process Engineer, MCM Manufacturing - Satellites (Starlink)
 - SpaceX / Starlink: Mechanical Engineer - Optical, Satellites (Starlink)
-- AIM Intelligent Machines: Field Engineer
-- Amazon: PCBA Manufacturing Test Engineer, PCBA Manufacturing and Test Engineering
-- Liberty Electric: Project Engineer / Assistant PM
-Careers pages that changed: Meta Reality Labs
-4 news stories about Seattle hardware companies raising money or expanding (News tab)
+...and 5 more
+Careers pages that changed: PACCAR, Meta Reality Labs
+6 news stories about Seattle hardware companies raising money or expanding (News tab)
 Tap OK to open the full list.
