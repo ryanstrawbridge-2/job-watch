@@ -34,7 +34,7 @@
       ],
       [
         "structures and analysis",
-        "structur|stress|analysis|\\bfea\\b|dynamics",
+        "structur|stress|analysis|\\bfea\\b|\\bcae\\b|simulation|finite element|dynamics",
         20
       ],
       [
@@ -346,7 +346,8 @@
       "sector": "aero",
       "ats": "phenom",
       "host": "careers.rtx.com",
-      "notes": "Read from its Phenom careers site; its Workday board refuses automated requests"
+      "notes": "Read from its Phenom careers site; its Workday board refuses automated requests",
+      "via": "mac"
     },
     {
       "name": "CACI (incl. Amergint, Bothell)",
