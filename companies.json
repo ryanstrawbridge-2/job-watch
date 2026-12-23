@@ -252,7 +252,8 @@
       "tenant": "cranecompany",
       "wd": "wd5",
       "site": "Careers",
-      "sector": "aero"
+      "sector": "aero",
+      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
     },
     {
       "name": "Hexcel",
@@ -260,7 +261,8 @@
       "tenant": "hexcel",
       "wd": "wd5",
       "site": "HexcelCareers",
-      "sector": "aero"
+      "sector": "aero",
+      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
     },
     {
       "name": "Astronics",
@@ -281,7 +283,8 @@
       "tenant": "stryker",
       "wd": "wd1",
       "site": "StrykerCareers",
-      "sector": "other"
+      "sector": "other",
+      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
     },
     {
       "name": "Philips",
@@ -298,7 +301,8 @@
       "tenant": "terex",
       "wd": "wd1",
       "site": "TerexCareers",
-      "sector": "other"
+      "sector": "other",
+      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
     },
     {
       "name": "Nintendo of America",
@@ -569,7 +573,8 @@
       "ats": "workday",
       "tenant": "swinerton",
       "wd": "wd1",
-      "site": "Swinerton_External_Career"
+      "site": "Swinerton_External_Career",
+      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
     },
     {
       "name": "Hoffman Construction",
@@ -590,7 +595,8 @@
       "ats": "workday",
       "tenant": "hntb",
       "wd": "wd5",
-      "site": "hntb_Careers"
+      "site": "hntb_Careers",
+      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
     },
     {
       "name": "BRINC",
@@ -763,7 +769,8 @@
       "ats": "workday",
       "tenant": "pfizer",
       "wd": "wd1",
-      "site": "PfizerCareers"
+      "site": "PfizerCareers",
+      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
     },
     {
       "name": "Bristol Myers Squibb (Seattle/Bothell)",
