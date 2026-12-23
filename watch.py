@@ -140,6 +140,18 @@ def lever(c, cache):
     return [(j['id'], j['text'], (j.get('categories') or {}).get('location', ''), j['hostedUrl']) for j in d]
 
 
+def phenom(c, cache):  # Phenom careers sites (careers.<company>.com/us/en): their own search API, one request
+    base = f"https://{c['host']}/{c.get('path', 'us/en')}"
+    d = curl(f"https://{c['host']}/widgets", dict(lang='en_us', deviceType='desktop', country='us', pageName='search-results',
+             ddoKey='refineSearch', sortBy='', subsearch='', jobs=True, counts=False, all_fields=[], size=500, keywords='',
+             selected_fields={'state': [c.get('state', 'Washington')]}, **{'from': 0, 'global': True}))
+    def tidy(loc):  # "Bothell, Washington, United States, Washington, United States of America" -> "Bothell, Washington"
+        parts = [x.strip() for x in loc.split(',') if not re.fullmatch(r'\s*(United States( of America)?|USA?)\s*', x)]
+        return ', '.join(dict.fromkeys(parts))
+    return [(j['jobId'], j['title'], '; '.join(tidy(x) for x in (j.get('multi_location') or [j.get('location', '')])), f"{base}/job/{j['jobId']}")
+            for j in d['refineSearch']['data']['jobs']]
+
+
 def breezy(c, cache):
     d = curl(f"https://{c['slug']}.breezy.hr/json")
     return [(j['id'], j['name'], (j.get('location') or {}).get('name', ''), j['url']) for j in d]
@@ -416,7 +428,7 @@ def adp(c, cache):
     return out
 
 
-FETCH = dict(adp=adp, adzuna=adzuna, dejobs_all=dejobs_all, dejobs=dejobs, json=jsonfeed, gem=gem, smartrecruiters=smartrecruiters, workable=workable, eightfold=eightfold, oracle=oracle, greenhouse=greenhouse, ashby=ashby, lever=lever, breezy=breezy, rippling=rippling, ukg=ukg, workday=workday, amazon=amazon)
+FETCH = dict(phenom=phenom, adp=adp, adzuna=adzuna, dejobs_all=dejobs_all, dejobs=dejobs, json=jsonfeed, gem=gem, smartrecruiters=smartrecruiters, workable=workable, eightfold=eightfold, oracle=oracle, greenhouse=greenhouse, ashby=ashby, lever=lever, breezy=breezy, rippling=rippling, ukg=ukg, workday=workday, amazon=amazon)
 
 
 def sector_of(c, title):
@@ -866,6 +878,7 @@ def careers_url(c):
         adp=lambda: f"https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid={c.get('cid')}&ccId={c.get('ccId')}&lang=en_US",
         dejobs=lambda: 'https://dejobs.org/jobs/?' + urllib.parse.urlencode({'location': 'WA', 'q': c.get('company', '')}),
         gem=lambda: f"https://jobs.gem.com/{c.get('slug')}",
+        phenom=lambda: f"https://{c['host']}/{c.get('path', 'us/en')}/search-results",
         eightfold=lambda: f"https://{c.get('host')}/careers",
         oracle=lambda: f"https://{c.get('host')}/hcmUI/CandidateExperience/en/sites/{c.get('site')}/jobs",
     ).get(a, lambda: c.get('careers_url', ''))()
@@ -981,6 +994,9 @@ def main():
         b.update(checked=run_id[:16], postings=total, matches=len(hits), err=err)
         if not err:
             b['ok'] = run_id[:16]
+            # a board that suddenly lists a fifth of its usual postings has often moved to a new site (Brooks, Dec 2026)
+            b['peak'] = max(total, int(b.get('peak', 0) * 0.97))
+            b['shrank'] = b['peak'] >= 10 and total <= b['peak'] // 5
         if err:
             state['fails'][name] = state['fails'].get(name, 0) + 1
             failed.append(name)

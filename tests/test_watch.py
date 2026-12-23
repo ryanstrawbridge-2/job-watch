@@ -33,6 +33,9 @@ class TitleFilter(unittest.TestCase):
         self.assertFalse(watch.F['off_field'].search('Mechanical Engineer - Clearwater, FL') and
                          not watch.F['keep_field'].search('Mechanical Engineer - Clearwater, FL'))
 
+    def test_undergraduate_internships_kept(self):
+        self.assertTrue(watch.title_ok('Footwear FEA Engineering Intern (Undergraduate)'))
+
     def test_entry_level_staff_is_not_senior(self):
         self.assertTrue(watch.title_ok('Entry-Level (Staff) Mechanical Engineer'))
 
