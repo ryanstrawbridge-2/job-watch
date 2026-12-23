@@ -173,6 +173,16 @@ nav.tabs .cnt{position:absolute;top:1px;left:calc(50% + 7px);background:var(--ne
 .swipebg.hide{background:var(--hideBg);justify-content:flex-end}
 .swipebg.save{background:var(--saveBg);justify-content:flex-start}
 .swipebg.armed{filter:brightness(1.12)}
+.why{font-size:14px;color:var(--muted);margin-top:3px;line-height:1.35}
+.stat{position:relative;z-index:1;display:inline-flex;align-items:center;gap:3px;margin-top:6px;border:1px solid var(--line2);background:var(--card);border-radius:999px;padding:4px 8px 4px 11px;font-size:14px;font-weight:600;color:var(--fg)}
+.stat:focus-visible,.pill:focus-visible,.act:focus-visible,.go:focus-visible,.link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.trnote{width:100%;min-height:96px;margin:6px 0 0;padding:9px 12px;border:1px solid var(--line2);border-radius:9px;background:var(--bg);color:var(--fg);font-family:inherit;font-size:16px;line-height:1.4;resize:vertical}
+.trhead{padding:10px 0 2px}
+.trhead a{color:var(--link);font-weight:650;font-size:16px;text-decoration:none}
+.sheet.trk [data-sheet=reset]{display:none}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px;background:var(--on)}
+.dot.err{background:var(--hideBg)}
+.dot.off{background:var(--faint)}
 .tip{display:flex;align-items:center;gap:10px;background:var(--card);box-shadow:var(--shadow);border-radius:12px;padding:10px 6px 10px 14px;margin:6px 0 4px;font-size:14px;color:var(--muted)}
 .tip span{flex:1}
 .tip button{border:0;background:none;color:var(--link);font-weight:600;padding:8px 10px;font-size:14px}
@@ -222,6 +232,7 @@ nav.tabs .cnt{position:absolute;top:1px;left:calc(50% + 7px);background:var(--ne
 const $ = (id) => document.getElementById(id);
 const icon = (n, cls = '') => `<svg class="ic ${cls}"><use href="#i-${n}"/></svg>`;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeUrl = (u) => (/^https?:\/\//i.test(u || '') ? u : '#');  // scraped links: never javascript: or data:
 const store = {
   get(k, d) { try { const v = localStorage.getItem('jw.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('jw.' + k, JSON.stringify(v)); } catch (e) {} },
@@ -236,7 +247,7 @@ const LEVEL = { intern: 'Internship / co-op', entry: 'Entry level', mid: 'Mid le
 const LEVEL_TAG = { intern: 'Internship', entry: 'Entry level', mid: 'Mid level' };
 const DATES = [['any', 'Any time'], ['visit', 'Since my last visit'], ['0', 'Found today'], ['3', 'Past 3 days'], ['7', 'Past week'], ['30', 'Past month']];
 const MILES = [[10, 'Within 10 mi'], [25, 'Within 25 mi'], [50, 'Within 50 mi']];
-const SORTS = [['new', 'Newest first'], ['near', 'Closest to Seattle'], ['sector', 'Energy & aero first']];
+const SORTS = [['new', 'Newest first'], ['match', 'Best match'], ['near', 'Closest to Seattle'], ['sector', 'Energy & aero first']];
 const DEFAULTS = { date: 'any', levels: [], sectors: [], disc: [], miles: 50, companies: [], sort: 'new', unknown: true };
 // type of engineering, from the title (a role can be more than one)
 const DISC = [
@@ -262,6 +273,19 @@ const hidKey = (j) => (normT(j.company).split(' ')[0] || '') + '|' + normT(j.tit
 const isHid = (j) => hidden.has(j.id) || hiddenKeys.has(hidKey(j));
 const saveHidden = () => { store.set('hidden', [...hidden]); store.set('hiddenKeys', [...hiddenKeys]); };
 let viewed = new Set(store.get('viewed', []));
+// Application tracking for saved roles: {id: {s: status, t: date changed, note, j: copy of the role}}.
+// The copy keeps a role listed here after its posting closes and drops out of jobs.json.
+const STATUS = [['saved', 'Saved'], ['applied', 'Applied'], ['interview', 'Interviewing'], ['offer', 'Offer'], ['rejected', 'Rejected'], ['archived', 'Archived']];
+const STATUS_L = Object.fromEntries(STATUS);
+const SEGS = { saved: ['saved'], applied: ['applied', 'interview', 'offer'], done: ['rejected', 'archived'] };
+let track = store.get('track', {});
+const saveTrack = () => store.set('track', track);
+const snap = (j) => ({ company: j.company, title: j.title, url: j.url, location: j.location, first_seen: j.first_seen, miles: j.miles });
+const shortDate = (d) => new Date(d.length === 10 ? d + 'T12:00' : d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+let byId = new Map();
+// saved roles, including closed ones kept from their copy
+const savedJobs = () => [...saved].map((id) => byId.get(id) || (track[id] && track[id].j ? Object.assign({ id, sector: 'other', level: 'none', _closed: true }, track[id].j) : null)).filter(Boolean);
+const segOf = (id) => Object.keys(SEGS).find((k) => SEGS[k].includes((track[id] || { s: 'saved' }).s));
 let savedSeg = 'saved', coSector = 'all', limit = 60;
 let draft = null, sheetKind = null, coQuery = '', coAll = false;
 
@@ -322,6 +346,7 @@ function collapse(js) {
 }
 function sortJobs(js, how) {
   const byNew = (a, b) => (isBase(a) - isBase(b)) || b.first_seen.localeCompare(a.first_seen) || (rank[a.sector] - rank[b.sector]) || (lrank[a.level] - lrank[b.level]) || a.company.localeCompare(b.company);
+  if (how === 'match') return js.sort((a, b) => ((b.score || 0) - (a.score || 0)) || byNew(a, b));
   if (how === 'near') return js.sort((a, b) => ((a.miles ?? 999) - (b.miles ?? 999)) || byNew(a, b));
   if (how === 'sector') return js.sort((a, b) => (rank[a.sector] - rank[b.sector]) || byNew(a, b));
   return js.sort(byNew);
@@ -367,11 +392,14 @@ function card(j, grouped) {
   const loc = [where, dist].filter(Boolean).join(' · ');
   const seen = viewed.has(j.id);
   const sv = saved.has(j.id), hd = isHid(j);
+  const tr = tab === 'saved' && sv ? track[j.id] || { s: 'saved' } : null;
   return `<li class="card${seen ? ' seen' : ''}" data-id="${esc(j.id)}" data-ids="${esc(JSON.stringify((grp || [j]).map((x) => x.id)))}">
     <div class="cbody">
-      <a class="title" href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.title)}</a>
+      <a class="title" href="${esc(safeUrl(j.url))}" target="_blank" rel="noopener">${esc(j.title)}</a>
       <div class="co">${esc(coName(j.company))}</div>
       <div class="loc" title="${esc(j.location)}">${[esc(loc), nw ? '<span class="newtxt">New</span>' : '', grouped ? '' : foundLabel(j), seen ? 'Viewed' : ''].filter(Boolean).join(' · ')}</div>
+      ${F.sort === 'match' && tab === 'jobs' && j.why ? `<div class="why">${j.score} · ${esc(j.why.replace(/, \d+ mi$/, ''))}</div>` : ''}
+      ${tr ? `<button class="stat" data-act="track">${STATUS_L[tr.s]}${tr.t ? ' · ' + shortDate(tr.t) : ''}${j._closed ? ' · posting closed' : ''}${icon('down', 'sm')}</button>${tr.note ? `<div class="why">${esc(tr.note.slice(0, 120))}</div>` : ''}` : ''}
     </div>
     <div class="acts">
       <button class="act${sv ? ' on' : ''}" data-act="save" aria-label="${sv ? 'Unsave' : 'Save'}" aria-pressed="${sv}">${icon('bookmark')}</button>
@@ -421,7 +449,7 @@ function pillsHtml() {
     ].join('');
   }
   if (tab === 'companies') {
-    return [['all', 'All'], ['energy', 'Energy'], ['aero', 'Aero & space'], ['other', 'Other'], ['open', 'Hiring now']]
+    return [['all', 'All'], ['energy', 'Energy'], ['aero', 'Aero & space'], ['other', 'Other'], ['open', 'Hiring now'], ['status', 'Board status']]
       .map(([k, l]) => `<button class="pill${coSector === k ? ' on' : ''}" data-cos="${k}">${l}</button>`).join('');
   }
   return '';
@@ -443,14 +471,22 @@ function viewJobs() {
 }
 function viewSaved() {
   const w = qWords();
-  const pool = savedSeg === 'saved' ? data.jobs.filter((j) => saved.has(j.id)) : data.jobs.filter(isHid);
-  const jobs = sortJobs(pool.filter((j) => matchQ(j, w)), 'new');
+  const all = savedJobs();
+  const pool = savedSeg === 'hidden' ? data.jobs.filter(isHid) : all.filter((j) => segOf(j.id) === savedSeg);
+  const jobs = pool.filter((j) => matchQ(j, w)).sort((a, b) => ((track[b.id] || {}).t || '').localeCompare((track[a.id] || {}).t || '') || b.first_seen.localeCompare(a.first_seen));
   for (const j of jobs) j._grp = [j];
-  const gone = savedSeg === 'saved' ? [...saved].filter((id) => !data.jobs.some((j) => j.id === id)).length : 0;
-  let h = `<div class="seg" role="tablist"><button class="${savedSeg === 'saved' ? 'on' : ''}" data-seg="saved">Saved (${data.jobs.filter((j) => saved.has(j.id)).length})</button><button class="${savedSeg === 'hidden' ? 'on' : ''}" data-seg="hidden">Hidden (${data.jobs.filter(isHid).length})</button></div>`;
-  if (!jobs.length) h += `<div class="empty"><b>${savedSeg === 'saved' ? 'Nothing saved yet' : 'Nothing hidden'}</b>${savedSeg === 'saved' ? 'Tap the bookmark on any role to keep it here.' : 'Roles you hide from the list show up here so you can bring them back.'}</div>`;
+  const n = (k) => all.filter((j) => segOf(j.id) === k).length;
+  const segs = [['saved', 'Saved', n('saved')], ['applied', 'Applied', n('applied')], ['done', 'Closed', n('done')], ['hidden', 'Hidden', data.jobs.filter(isHid).length]];
+  let h = `<div class="seg" role="tablist">${segs.map(([k, l, c]) => `<button class="${savedSeg === k ? 'on' : ''}" data-seg="${k}" role="tab" aria-selected="${savedSeg === k}">${l} ${c}</button>`).join('')}</div>`;
+  const EMPTY = {
+    saved: ['Nothing saved yet', 'Tap the bookmark on any role, or swipe it right, to keep it here.'],
+    applied: ['No applications yet', 'Open a saved role\'s status and set it to Applied. Interviews and offers stay in this list too.'],
+    done: ['Nothing closed', 'Roles you mark Rejected or Archived move here.'],
+    hidden: ['Nothing hidden', 'Roles you hide from the list show up here so you can bring them back.'],
+  }[savedSeg];
+  if (!jobs.length) h += `<div class="empty"><b>${EMPTY[0]}</b>${EMPTY[1]}</div>`;
   else { const keep = limit; limit = 1e6; h += listHtml(jobs, false); limit = keep; }
-  if (gone) h += `<p class="note" style="margin-top:14px">${gone} saved ${gone === 1 ? 'role has' : 'roles have'} closed and dropped off the boards.</p>`;
+  if (all.length && savedSeg !== 'hidden') h += `<div class="bar"><span>Status and notes stay on this phone.</span><button class="link" data-csv="1">Export CSV</button></div>`;
   return h + footer();
 }
 function viewNews() {
@@ -468,11 +504,37 @@ function viewNews() {
     }
     const wc = watched.find((c) => n.title.toLowerCase().includes(c.toLowerCase()));
     const when = n.published ? new Date(n.published).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
-    h += `<li><div class="rb"><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="sub">${esc(n.source)}${when ? ' · ' + when : ''}${wc ? ' · <b>Watching ' + esc(wc) + '</b>' : ''}</div></div></li>`;
+    h += `<li><div class="rb"><a href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="sub">${esc(n.source)}${when ? ' · ' + when : ''}${wc ? ' · <b>Watching ' + esc(wc) + '</b>' : ''}</div></div></li>`;
   }
   return h + '</ul>' + footer();
 }
+// next scheduled run: the workflow's cron is 15:30 and 00:30 UTC (7:30 AM and 4:30 PM PST)
+function nextRun() {
+  const now = new Date();
+  const c = [0, 1].flatMap((d) => [0.5, 15.5].map((h) => Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + d) + h * 36e5));
+  return new Date(c.find((t) => t > now.getTime()));
+}
+const when = (d) => new Date(d).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+function viewBoards() {
+  const w = qWords();
+  const cos = data.companies.filter((c) => w.every((x) => c.name.toLowerCase().includes(x)));
+  const state = (c) => (c.blocked ? 'off' : c.err ? 'err' : c.checked ? 'ok' : 'unk');
+  const order = { err: 0, off: 1, unk: 2, ok: 3 };
+  const n = (k) => data.companies.filter((c) => state(c) === k).length;
+  let h = `<p class="note" style="margin:12px 2px 4px">Last run ${when(data.updated)}. Next run around ${when(nextRun())}; GitHub sometimes starts scheduled runs late. <a class="link" href="https://github.com/ryanstrawbridge-2/job-watch/actions/workflows/watch.yml" target="_blank" rel="noopener">Run now on GitHub</a></p>`;
+  h += `<div class="bar"><span><b>${n('ok')}</b> working · <b>${n('err')}</b> failed last run · <b>${n('off')}</b> not read</span></div><ul class="rows">`;
+  h += cos.sort((a, b) => (order[state(a)] - order[state(b)]) || a.name.localeCompare(b.name)).map((c) => {
+    const st = state(c);
+    const sub = st === 'off' ? esc(c.blocked)
+      : st === 'unk' ? 'No check recorded yet'
+      : st === 'err' ? `Failed: ${esc(String(c.err).slice(0, 140))}${c.fails > 1 ? ` · ${c.fails} runs in a row` : ''}${c.ok ? ` · last worked ${when(c.ok)}` : ''}`
+      : `${(c.postings || 0).toLocaleString()} postings read, ${c.matches || 0} matched · ${when(c.checked)}`;
+    return `<li><div class="rb"><a href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener"><span class="dot ${st === 'ok' ? '' : st === 'err' ? 'err' : 'off'}" aria-hidden="true"></span>${esc(c.name)}</a><div class="sub">${sub}</div></div></li>`;
+  }).join('');
+  return h + '</ul>' + footer();
+}
 function viewCompanies() {
+  if (coSector === 'status') return viewBoards();
   const w = qWords();
   const ok = (c) => w.every((x) => (c.name + ' ' + (c.note || '')).toLowerCase().includes(x));
   const open = {};
@@ -483,7 +545,7 @@ function viewCompanies() {
     const pc = data.pages.filter((p) => p.changed && p.changed >= cutoff && true).sort((a, b) => b.changed.localeCompare(a.changed));
     if (pc.length) h += `<details class="box"><summary>${pc.length} careers ${pc.length === 1 ? 'page' : 'pages'} changed in the last 2 weeks${icon('right', 'sm')}</summary>
       <p class="note" style="margin:0 0 6px">These companies don't have a job board this app can read. Their careers page changed, so something may have been posted.</p>
-      <ul class="plist">${pc.map((p) => `<li><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a><div class="sub">Changed ${foundLabel({ first_seen: p.changed }).replace('Found ', '').toLowerCase()}${(p.added || []).length ? ' · ' + esc([...new Set(p.added)].slice(0, 3).join(', ').slice(0, 120)) : ''}</div></li>`).join('')}</ul></details>`;
+      <ul class="plist">${pc.map((p) => `<li><a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">${esc(p.name)}</a><div class="sub">Changed ${foundLabel({ first_seen: p.changed }).replace('Found ', '').toLowerCase()}${(p.added || []).length ? ' · ' + esc([...new Set(p.added)].slice(0, 3).join(', ').slice(0, 120)) : ''}</div></li>`).join('')}</ul></details>`;
   }
   if (data.failed && data.failed.length) h += `<details class="box"><summary class="warn">${data.failed.length} board${data.failed.length > 1 ? 's' : ''} couldn't be checked last time${icon('right', 'sm')}</summary><p class="note" style="margin:0 0 12px">${esc(data.failed.map((x) => x.replace(/\s*\(.*\)/, '')).join(', '))}. Their roles stay listed until the next good check.</p></details>`;
   for (const sec of ['energy', 'aero', 'other']) {
@@ -492,8 +554,8 @@ function viewCompanies() {
     const pgs = coSector === 'open' ? [] : data.pages.filter((p) => p.sector === sec && ok(p)).sort((a, b) => a.name.localeCompare(b.name));
     if (!cos.length && !pgs.length) continue;
     h += `<div class="grp">${SECT[sec]}<span class="n">${cos.length + pgs.length}</span></div><ul class="rows">`;
-    h += cos.map((c) => { const n = open[c.name] || 0; return `<li><div class="rb"><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a><div class="sub">${n ? n + ' open role' + (n > 1 ? 's' : '') : 'Nothing open right now, still watching'}</div></div>${n ? `<button class="go" data-co="${esc(c.name)}">See roles</button>` : ''}</li>`; }).join('');
-    h += pgs.map((p) => `<li><div class="rb"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a><div class="sub">Careers page watched for changes${p.changed ? ' · changed ' + foundLabel({ first_seen: p.changed }).replace('Found ', '').toLowerCase() : ''}</div></div></li>`).join('');
+    h += cos.map((c) => { const n = open[c.name] || 0; return `<li><div class="rb"><a href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener">${esc(c.name)}</a><div class="sub">${n ? n + ' open role' + (n > 1 ? 's' : '') : 'Nothing open right now, still watching'}</div></div>${n ? `<button class="go" data-co="${esc(c.name)}">See roles</button>` : ''}</li>`; }).join('');
+    h += pgs.map((p) => `<li><div class="rb"><a href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">${esc(p.name)}</a><div class="sub">Careers page watched for changes${p.changed ? ' · changed ' + foundLabel({ first_seen: p.changed }).replace('Found ', '').toLowerCase() : ''}</div></div></li>`).join('');
     h += '</ul>';
   }
   return (h || '<div class="empty"><b>No matches</b></div>') + footer();
@@ -565,11 +627,44 @@ function secCompanies() {
     (names.map((n) => optRow(`data-tog="companies" data-v="${esc(n)}"`, draft.companies.includes(n), esc(coName(n)), c[n] || 0, 'box')).join('') || '<p class="note">No company by that name has open roles.</p>') +
     (!coAll && !q && total > names.length ? `<button class="showall" data-coall="1">Show all ${total} companies</button>` : '');
 }
+let trackId = null;
+function secTrack() {
+  const j = byId.get(trackId) || savedJobs().find((x) => x.id === trackId);
+  const t = track[trackId] || { s: 'saved' };
+  if (!j) return '<p class="note">This role is no longer available.</p>';
+  const facts = [
+    j._closed ? 'Posting closed' : `Last seen open ${j.last_seen ? shortDate(j.last_seen) : 'in the latest check'}`,
+    `found ${shortDate(j.first_seen)}`,
+    j.score != null ? `match ${j.score} (${esc(j.why)})` : '',
+  ].filter(Boolean).join(' · ');
+  return `<div class="trhead"><a href="${esc(safeUrl(j.url))}" target="_blank" rel="noopener">${esc(j.title)}</a><div class="sub">${esc(coName(j.company))} · ${esc(shortLoc(j.location) || 'Location not listed')}</div><p class="note" style="margin:6px 0 0">${facts}</p></div>
+    <div class="fs"><h3>Status</h3>${STATUS.map(([k, l]) => optRow(`data-status="${k}"`, t.s === k, l, null, 'radio')).join('')}
+    <h3>Notes</h3><textarea class="trnote" id="trNote" placeholder="Contact, referral, interview dates">${esc(t.note || '')}</textarea></div>`;
+}
+function openTrack(id) {
+  trackId = id; openSheet('track');
+  $('sheet').classList.add('trk'); $('shApply').textContent = 'Done';
+}
+function exportCsv() {
+  // quote every cell; a leading = + - @ would run as a formula in Excel or Sheets
+  const cell = (v) => `"${String(v ?? '').replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+  const rows = [['Status', 'Status date', 'Company', 'Title', 'Location', 'Found', 'Posting open', 'Match', 'Notes', 'Link']];
+  for (const j of savedJobs()) {
+    const t = track[j.id] || {};
+    rows.push([STATUS_L[t.s || 'saved'], t.t || '', j.company, j.title, j.location, j.first_seen, j._closed ? 'no' : 'yes', j.score ?? '', t.note || '', j.url]);
+  }
+  const blob = new Blob([rows.map((r) => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `job-watch-${today()}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 function secSort() { return SORTS.map(([k, l]) => optRow(`data-set="sort" data-v="${k}"`, draft.sort === k, l, null, 'radio')).join(''); }
 const SHEETS = {
   all: ['All filters', () => `<div class="fs"><h3>Sort by</h3>${secSort()}<h3>Date found</h3>${secDate()}<h3>Experience level</h3>${secLevels()}<h3>Engineering type</h3>${secDisc()}<h3>Industry</h3>${secSectors()}<h3>Distance</h3>${secMiles()}<h3>Company</h3>${secCompanies()}</div>`],
   date: ['Date found', secDate], levels: ['Experience level', secLevels], sectors: ['Industry', secSectors], disc: ['Engineering type', secDisc],
   miles: ['Distance from Seattle', secMiles], companies: ['Company', secCompanies], sort: ['Sort by', secSort],
+  track: ['Application', secTrack],
 };
 function drawSheet(keepScroll) {
   const sb = $('shBody'), top = sb.scrollTop;
@@ -577,6 +672,7 @@ function drawSheet(keepScroll) {
   const sel = fo ? document.activeElement.selectionStart : 0;
   $('shTitle').textContent = SHEETS[sheetKind][0];
   sb.innerHTML = SHEETS[sheetKind][1]();
+  if (sheetKind === 'track') { if (keepScroll) sb.scrollTop = top; return; }
   const n = collapse(data.jobs.filter((j) => passes(j, draft) && matchQ(j, qWords()))).length;
   $('shApply').textContent = `Show ${n.toLocaleString()} result${n === 1 ? '' : 's'}`;
   if (keepScroll) sb.scrollTop = top;
@@ -590,12 +686,24 @@ function openSheet(kind) {
 }
 function closeSheet() {
   $('scrim').classList.remove('show'); $('sheet').classList.remove('show');
+  const k = sheetKind;
   document.body.style.overflow = ''; sheetKind = null;
+  $('sheet').classList.remove('trk');
+  if (k === 'track') { const y = window.scrollY; render(); window.scrollTo(0, y); }
 }
 function commit(f) { F = f; store.set('filters2', F); limit = 60; render(); window.scrollTo(0, 0); }
 
 $('sheet').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
+  if (sheetKind === 'track') {
+    if (b.dataset.status) {
+      const t = track[trackId] || (track[trackId] = { j: snap(byId.get(trackId)) });
+      t.s = b.dataset.status; t.t = today(); saveTrack();
+      return drawSheet(true);
+    }
+    if (b.dataset.sheet) closeSheet();
+    return;
+  }
   if (b.dataset.sheet === 'close') return closeSheet();
   if (b.dataset.sheet === 'apply') { commit(draft); return closeSheet(); }
   if (b.dataset.sheet === 'reset') {
@@ -615,7 +723,10 @@ $('sheet').addEventListener('click', (e) => {
   if (b.dataset.set && sheetKind !== 'all') { commit(draft); return closeSheet(); }
   drawSheet(true);
 });
-$('sheet').addEventListener('input', (e) => { if (e.target.id === 'coSearch') { coQuery = e.target.value; drawSheet(true); } });
+$('sheet').addEventListener('input', (e) => {
+  if (e.target.id === 'coSearch') { coQuery = e.target.value; drawSheet(true); }
+  if (e.target.id === 'trNote' && track[trackId]) { track[trackId].note = e.target.value; saveTrack(); }
+});
 $('scrim').addEventListener('click', closeSheet);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheetKind) closeSheet(); });
 // swipe the sheet down to close
@@ -666,10 +777,13 @@ $('list').addEventListener('click', (e) => {
   if (b.dataset.date) return commit(Object.assign({}, F, { date: b.dataset.date }));
   if (b.dataset.seg) { savedSeg = b.dataset.seg; return render(); }
   if (b.dataset.co) { tab = 'jobs'; store.set('tab', tab); $('q').value = ''; return commit(Object.assign({}, DEFAULTS, { companies: [b.dataset.co] })); }
+  if (b.dataset.csv) return exportCsv();
+  if (b.dataset.act === 'track') return openTrack(b.closest('.card').dataset.id);
   if (b.dataset.act) {
     const id = b.closest('.card').dataset.id;
     if (b.dataset.act === 'save') {
-      saved.has(id) ? saved.delete(id) : saved.add(id); store.set('saved', [...saved]);
+      if (saved.has(id)) { saved.delete(id); delete track[id]; } else { saved.add(id); const j = byId.get(id); track[id] = { s: 'saved', t: today(), j: j ? snap(j) : null }; }
+      store.set('saved', [...saved]); saveTrack();
       if (tab === 'saved') render(); else {
         const on = saved.has(id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
         b.setAttribute('aria-label', on ? 'Unsave' : 'Save');
@@ -761,6 +875,13 @@ async function load(manual) {
     let mig = false;
     for (const j of data.jobs) if (hidden.has(j.id) && !hiddenKeys.has(hidKey(j))) { hiddenKeys.add(hidKey(j)); mig = true; }
     if (mig) saveHidden();
+    byId = new Map(data.jobs.map((j) => [j.id, j]));
+    for (const id of saved) {
+      const j = byId.get(id);
+      if (!track[id]) track[id] = { s: 'saved', t: '', j: null };
+      if (j) track[id].j = snap(j);  // refresh the copy while the posting is open
+    }
+    saveTrack();
     loadedAt = Date.now();
     const u = new Date(data.updated);
     $('updt').textContent = 'Updated ' + u.toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' });

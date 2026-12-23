@@ -9,6 +9,116 @@
     "off_field": "civil|structural|geotech|transportation|traffic|(?<![a-z])water|wastewater|stormwater|bridge|highway|roadway|land develop|survey|environmental|municipal|transit|\\brail|construction|\\beit\\b|in training|electrical|electronic|substation|protection (and|&) control|\\bP&C\\b|\\bRF\\b|fpga|pcb|analog|circuit|silicon|asic|firmware|embedded|instrumentation|scada|power systems?|power engineer|grid|transmission|distribution engineer",
     "keep_field": "mechanical|mechanic|mechatronic|manufactur|propulsion|thermal|fluid|\\btest|integration|quality|materials|production|tooling|composite|aerospace|aero\\b|structures\\b|stress|\\bgnc\\b|guidance"
   },
+  "profile": {
+    "about": "Match score rules (0-100). Edit freely: points per field word found in the title (capped), sector, level, distance, and preferred companies. Plain rules, no AI. Penalties subtract points when the title points away from hands-on hardware.",
+    "fields": [
+      [
+        "mechanical",
+        "mechanical|mechanism|mechatronic|(?<!ic )(?<!chip )design engineer|product (design|develop)",
+        30
+      ],
+      [
+        "propulsion",
+        "propulsion|rocket|\\bengines?\\b|combustion|turbine",
+        30
+      ],
+      [
+        "thermal and fluids",
+        "thermal|fluid|hvac|cryo|heat transfer",
+        25
+      ],
+      [
+        "hardware",
+        "hardware|equipment|build engineer|tooling|fixture|\\btools?\\b",
+        25
+      ],
+      [
+        "structures and analysis",
+        "structur|stress|analysis|\\bfea\\b|dynamics",
+        20
+      ],
+      [
+        "robotics",
+        "robot|(?<!test )(?<!design )automation|actuator|motion",
+        20
+      ],
+      [
+        "manufacturing",
+        "manufactur|production|process|industrial|composite|machining|additive",
+        15
+      ],
+      [
+        "test",
+        "\\btest|integration|qualification|validation",
+        15
+      ],
+      [
+        "aerospace",
+        "aerospace|aero\\b|spacecraft|satellite|launch|flight|avionic|aircraft",
+        15
+      ],
+      [
+        "energy",
+        "fusion|nuclear|reactor|plasma|battery|energy|magnet",
+        15
+      ]
+    ],
+    "field_cap": 45,
+    "sector": {
+      "energy": 15,
+      "aero": 15,
+      "other": 0
+    },
+    "level": {
+      "entry": 20,
+      "intern": 10,
+      "none": 10,
+      "mid": 5
+    },
+    "miles": [
+      [
+        10,
+        15
+      ],
+      [
+        25,
+        10
+      ],
+      [
+        50,
+        5
+      ]
+    ],
+    "miles_unknown": 3,
+    "preferred": [
+      "Helion",
+      "TerraPower",
+      "Zap Energy",
+      "Avalanche Energy",
+      "Blue Origin",
+      "Stoke Space",
+      "Portal Space Systems",
+      "Starfish Space",
+      "Gravitics",
+      "K2 Space",
+      "Zipline",
+      "Anduril Industries",
+      "Rocketdyne (Redmond, ex-Aerojet)"
+    ],
+    "preferred_points": 10,
+    "penalties": [
+      [
+        "software or IT side",
+        "\\berp\\b|\\bsap\\b|software|photonic|\\bic\\b|chip|optical|enterprise|it systems",
+        -25
+      ],
+      [
+        "field or service role",
+        "field engineer|service engineer|project engineer|sales|compliance|safety",
+        -10
+      ]
+    ]
+  },
   "companies": [
     {
       "name": "Helion",

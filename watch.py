@@ -777,6 +777,41 @@ def shown_location(job):
     return loc
 
 
+P = CFG['profile']
+P_FIELDS = [(label, re.compile(rx, re.I), pts) for label, rx, pts in P['fields']]
+P_PENALTIES = [(label, re.compile(rx, re.I), pts) for label, rx, pts in P.get('penalties', [])]
+LEVEL_WORDS = dict(entry='entry level', intern='internship', mid='mid level')
+
+
+def score(job):
+    """0-100 match score from the profile rules in companies.json, plus the reasons behind it."""
+    found = [(pts, label) for label, rx, pts in P_FIELDS if rx.search(job['title'])]
+    found.sort(reverse=True)
+    pts = min(P['field_cap'], sum(p for p, _ in found))
+    why = [label for _, label in found[:2]]
+    for label, rx, p in P_PENALTIES:
+        if rx.search(job['title']):
+            pts += p
+            why.append(label)
+    s = P['sector'].get(job['sector'], 0)
+    pts += s
+    if s and not any(label in ('aerospace', 'energy') for label in why):
+        why.append(dict(aero='aerospace company', energy='energy company').get(job['sector'], job['sector']))
+    pts += P['level'].get(job['level'], 0)
+    if job['level'] in LEVEL_WORDS:
+        why.append(LEVEL_WORDS[job['level']])
+    m = job['miles']
+    pts += P['miles_unknown'] if m is None else next((p for lim, p in P['miles'] if m <= lim), 0)
+    if m is not None:
+        why.append(f'{round(m)} mi')
+    if job['company'] in P['preferred']:
+        pts += P['preferred_points']
+        why.insert(0, 'preferred company')
+    pts = max(0, min(100, pts))
+    band = 'Strong' if pts >= 70 else 'Moderate' if pts >= 45 else 'Weak'
+    return pts, f"{band}: {', '.join(why) or 'few profile words in the title'}"
+
+
 def write_data(state, run_id, failed, soft=()):
     """docs/jobs.json: everything the phone app shows."""
     # still open = seen this run, or its board couldn't be checked this run
@@ -792,12 +827,16 @@ def write_data(state, run_id, failed, soft=()):
             for j in open_jobs]
     # only early-career-reachable roles within 50 miles (unknown locations stay, flagged in the app)
     jobs = [j for j in jobs if j['level'] != 'senior' and (j['miles'] is None or j['miles'] <= MAX_MILES)]
+    for j in jobs:
+        j['score'], j['why'] = score(j)
+        j['last_seen'] = state['seen'][j['id']].get('last_seen', '')[:16]
     jobs.sort(key=lambda j: (j['first_seen'], j['company'], j['title']), reverse=True)
     counts = {}
     for j in jobs:
         counts[j['company']] = counts.get(j['company'], 0) + 1
     cos = [dict(name=c['name'], sector=c.get('sector', 'aero' if c['ats'] == 'amazon' else 'other'), url=careers_url(c),
-                open=counts.get(c['name'], 0), note=c.get('notes', '')) for c in CFG['companies']]
+                open=counts.get(c['name'], 0), note=c.get('notes', ''), blocked=c.get('blocked', ''),
+                fails=state['fails'].get(c['name'], 0), **state.get('boards', {}).get(c['name'], {})) for c in CFG['companies']]
     pages = [dict(name=m['name'], url=m['url'], sector=m.get('sector', 'other'), note=m.get('why', ''),
                   changed=state['pages'].get(m['name'], {}).get('changed'), added=state['pages'].get(m['name'], {}).get('added', []))
              for m in CFG['manual']]
@@ -936,7 +975,12 @@ def main():
             results[idx] = (name, total, keep, err)
 
     new, failed = [], []
+    boards = state.setdefault('boards', {})
     for name, total, hits, err in results:
+        b = boards.setdefault(name, {})
+        b.update(checked=run_id[:16], postings=total, matches=len(hits), err=err)
+        if not err:
+            b['ok'] = run_id[:16]
         if err:
             state['fails'][name] = state['fails'].get(name, 0) + 1
             failed.append(name)
