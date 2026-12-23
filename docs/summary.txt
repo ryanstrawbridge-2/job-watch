@@ -1,14 +1,13 @@
-Tuesday Dec 22
-9 new roles today: 0 energy, 1 aero/space, 8 other, 1 internship
-- SpaceX / Starlink: High-Speed Electro-Optical IC Engineer (RFIC Engineering)
-- Meta: Research Scientist Intern, Soft Materials
-- Amazon: Quality Assurance Engineer I, Global Logistics Tech, Quality Assurance
-- Amazon: Dynamics Test Engineer, Dynamic Testing
-- Jacobs: Process-Mechanical Engineer
-- Microsoft: Mechanical Engineer
-- Qnity Electronics: Slurry Process Engineer
-- Rust-Oleum Corporation: Architectural Design & Engineering Rep - Pacific Northwest
-...and 1 more
-Careers pages that changed: PACCAR, Precision Castparts
-8 news stories about Seattle hardware companies raising money or expanding (News tab)
+Wednesday Dec 23
+16 new roles today: 1 energy, 6 aero/space, 9 other, 9 internships
+- Zeno Power: Supplier Project Engineer
+- Crane Aerospace & Electronics: Industrial Engineering Intern
+- Crane Company: Industrial Engineering Intern
+- Rocketdyne: Tool Engineering Intern (Summer 2027)
+- Rocketdyne: Test Engineering Intern (Summer 2027)
+- Rocketdyne: Manufacturing Engineering Intern (Summer 2027)
+- Leidos: Mechanical Engineer
+- Brooks Running: Footwear FEA Engineering Intern (Undergraduate)
+...and 8 more
+3 news stories about Seattle hardware companies raising money or expanding (News tab)
 Tap OK to open the full list.
