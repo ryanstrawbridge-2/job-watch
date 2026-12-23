@@ -1,11 +1,14 @@
 Tuesday Dec 22
-6 new roles today: 0 energy, 0 aero/space, 6 other
+9 new roles today: 0 energy, 1 aero/space, 8 other, 1 internship
+- SpaceX / Starlink: High-Speed Electro-Optical IC Engineer (RFIC Engineering)
+- Meta: Research Scientist Intern, Soft Materials
 - Amazon: Quality Assurance Engineer I, Global Logistics Tech, Quality Assurance
 - Amazon: Dynamics Test Engineer, Dynamic Testing
 - Jacobs: Process-Mechanical Engineer
 - Microsoft: Mechanical Engineer
 - Qnity Electronics: Slurry Process Engineer
-- Systemart LLC: 6K8CI2-Systems Engineer 2 - 62P-Crew Station Design & Integration (70443-1)
+- Rust-Oleum Corporation: Architectural Design & Engineering Rep - Pacific Northwest
+...and 1 more
 Careers pages that changed: PACCAR, Precision Castparts
-5 news stories about Seattle hardware companies raising money or expanding (News tab)
+8 news stories about Seattle hardware companies raising money or expanding (News tab)
 Tap OK to open the full list.
