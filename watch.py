@@ -152,6 +152,33 @@ def phenom(c, cache):  # Phenom careers sites (careers.<company>.com/us/en): the
             for j in d['refineSearch']['data']['jobs']]
 
 
+def radancy(c, cache):  # Radancy/TalentBrew career sites (jobs.boeing.com, careers.leidos.com), filtered to Washington
+    wa = '6252001-5815135'  # GeoNames id of Washington state, the same on every Radancy site
+    out, page = {}, 1
+    while page <= 10:
+        q = {'ActiveFacetID': wa, 'CurrentPage': page, 'RecordsPerPage': 100, 'Keywords': '', 'SearchResultsModuleName': 'Search Results',
+             'SearchFiltersModuleName': 'Search Filters', 'SortCriteria': 0, 'SortDirection': 0, 'SearchType': 6, 'ResultsType': 0,
+             'FacetFilters[0].ID': wa, 'FacetFilters[0].FacetType': 3, 'FacetFilters[0].Count': 0,
+             'FacetFilters[0].Display': 'Washington, United States', 'FacetFilters[0].IsApplied': 'true', 'FacetFilters[0].FieldName': ''}
+        h = curl(f"https://{c['host']}/search-jobs/results?" + urllib.parse.urlencode(q))['results']
+        for li in re.split(r'<li[ >]', h):
+            a = re.search(r'<a[^>]*href="(/job/[^"]+)"[^>]*data-job-id="(\d+)"[^>]*>(.*?)</a>', li, re.S)
+            if not a:
+                continue
+            title = html.unescape(re.sub(r'<[^>]+>', ' ', re.search(r'<h2[^>]*>(.*?)</h2>', a.group(3), re.S).group(1) if '<h2' in a.group(3) else a.group(3)))
+            loc = re.search(r'class="[^"]*location[^"]*"[^>]*>(.*?)<', li, re.S)
+            loc = html.unescape(loc.group(1).strip()) if loc else ''
+            if not local_ok(loc):  # every result has a Washington site, even when the first one listed is elsewhere
+                loc = (loc + '; ' if loc else '') + 'Washington (one of its sites)'
+            out[a.group(2)] = (a.group(2), ' '.join(title.split()), loc, f"https://{c['host']}{a.group(1)}")
+        pages = re.search(r'data-total-pages="(\d+)"', h)
+        if not pages or page >= int(pages.group(1)):
+            break
+        page += 1
+        time.sleep(1)
+    return list(out.values())
+
+
 def breezy(c, cache):
     d = curl(f"https://{c['slug']}.breezy.hr/json")
     return [(j['id'], j['name'], (j.get('location') or {}).get('name', ''), j['url']) for j in d]
@@ -428,7 +455,7 @@ def adp(c, cache):
     return out
 
 
-FETCH = dict(phenom=phenom, adp=adp, adzuna=adzuna, dejobs_all=dejobs_all, dejobs=dejobs, json=jsonfeed, gem=gem, smartrecruiters=smartrecruiters, workable=workable, eightfold=eightfold, oracle=oracle, greenhouse=greenhouse, ashby=ashby, lever=lever, breezy=breezy, rippling=rippling, ukg=ukg, workday=workday, amazon=amazon)
+FETCH = dict(radancy=radancy, phenom=phenom, adp=adp, adzuna=adzuna, dejobs_all=dejobs_all, dejobs=dejobs, json=jsonfeed, gem=gem, smartrecruiters=smartrecruiters, workable=workable, eightfold=eightfold, oracle=oracle, greenhouse=greenhouse, ashby=ashby, lever=lever, breezy=breezy, rippling=rippling, ukg=ukg, workday=workday, amazon=amazon)
 
 
 def sector_of(c, title):
@@ -879,6 +906,7 @@ def careers_url(c):
         dejobs=lambda: 'https://dejobs.org/jobs/?' + urllib.parse.urlencode({'location': 'WA', 'q': c.get('company', '')}),
         gem=lambda: f"https://jobs.gem.com/{c.get('slug')}",
         phenom=lambda: f"https://{c['host']}/{c.get('path', 'us/en')}/search-results",
+        radancy=lambda: f"https://{c['host']}/search-jobs",
         eightfold=lambda: f"https://{c.get('host')}/careers",
         oracle=lambda: f"https://{c.get('host')}/hcmUI/CandidateExperience/en/sites/{c.get('site')}/jobs",
     ).get(a, lambda: c.get('careers_url', ''))()

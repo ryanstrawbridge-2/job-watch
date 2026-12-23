@@ -8,7 +8,7 @@ app from `docs/`. Open the Pages link in Safari on iPhone, then Share > Add to H
 - `companies.json`: companies with readable job boards (`companies`), careers pages
   watched for any change (`manual`), and the title/location filters.
 - `watch.py`: fetchers for Greenhouse, Ashby, Lever, Workday, SmartRecruiters, Workable,
-  Eightfold, Oracle, UKG, Breezy, Rippling, Gem, ADP, Phenom, DirectEmployers, Adzuna,
+  Eightfold, Oracle, UKG, Breezy, Rippling, Gem, ADP, Phenom, Radancy, DirectEmployers, Adzuna,
   Amazon and a JSON feed. Workday boards are searched with their own Seattle-area location filter.
 - `geo.py`: miles from downtown Seattle for Washington place names.
 - `data/seen.json`: history (first-seen and last-seen dates, page snapshots, per-board status).

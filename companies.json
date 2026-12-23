@@ -227,12 +227,10 @@
     },
     {
       "name": "Boeing",
-      "ats": "workday",
-      "tenant": "boeing",
-      "wd": "wd1",
-      "site": "EXTERNAL_CAREERS",
       "sector": "aero",
-      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
+      "ats": "radancy",
+      "host": "jobs.boeing.com",
+      "notes": "Read from its own careers site; its Workday board refuses automated requests"
     },
     {
       "name": "Janicki Industries",
@@ -323,23 +321,15 @@
     {
       "name": "Northrop Grumman",
       "sector": "aero",
-      "ats": "workday",
-      "tenant": "ngc",
-      "wd": "wd1",
-      "site": "Northrop_Grumman_External_Site",
-      "search_terms": [
-        "engineer Washington",
-        "engineer Everett",
-        "engineer Bothell",
-        "engineer Silverdale",
-        "engineer Oak Harbor",
-        "engineer Keyport",
-        "engineer Bremerton",
-        "engineer Lynnwood",
-        "intern Washington"
+      "ats": "eightfold",
+      "host": "ngc.eightfold.ai",
+      "domain": "ngc.com",
+      "queries": [
+        "engineer",
+        "intern"
       ],
-      "max_per_term": 200,
-      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
+      "location": "Washington",
+      "notes": "Read from its own careers site; its Workday board refuses automated requests"
     },
     {
       "name": "Collins Aerospace / RTX",
@@ -352,44 +342,22 @@
     {
       "name": "CACI (incl. Amergint, Bothell)",
       "sector": "aero",
-      "ats": "workday",
-      "tenant": "caci",
-      "wd": "wd1",
-      "site": "External",
-      "search_terms": [
-        "engineer Washington",
-        "engineer Everett",
-        "engineer Bothell",
-        "engineer Silverdale",
-        "engineer Oak Harbor",
-        "engineer Keyport",
-        "engineer Bremerton",
-        "engineer Lynnwood",
-        "intern Washington"
+      "ats": "eightfold",
+      "host": "searchcareers.caci.com",
+      "domain": "caci.com",
+      "queries": [
+        "engineer",
+        "intern"
       ],
-      "max_per_term": 200,
-      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
+      "location": "Washington",
+      "notes": "Read from its own careers site; its Workday board refuses automated requests"
     },
     {
       "name": "Leidos",
       "sector": "aero",
-      "ats": "workday",
-      "tenant": "leidos",
-      "wd": "wd5",
-      "site": "External",
-      "search_terms": [
-        "engineer Washington",
-        "engineer Everett",
-        "engineer Bothell",
-        "engineer Silverdale",
-        "engineer Oak Harbor",
-        "engineer Keyport",
-        "engineer Bremerton",
-        "engineer Lynnwood",
-        "intern Washington"
-      ],
-      "max_per_term": 200,
-      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
+      "ats": "radancy",
+      "host": "careers.leidos.com",
+      "notes": "Read from its own careers site; its Workday board refuses automated requests"
     },
     {
       "name": "General Dynamics IT (JBLM)",
@@ -814,11 +782,9 @@
     {
       "name": "Siemens Healthineers (Issaquah ultrasound)",
       "sector": "other",
-      "ats": "workday",
-      "tenant": "onehealthineers",
-      "wd": "wd3",
-      "site": "SHSJB",
-      "blocked": "Workday bot check (Cloudflare) refuses automated requests since Dec 2026; statewide feeds cover what they can"
+      "ats": "phenom",
+      "host": "careers.siemens-healthineers.com",
+      "notes": "Read from its own careers site; its Workday board refuses automated requests"
     },
     {
       "name": "Qualcomm (Redmond/Seattle)",
