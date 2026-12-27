@@ -1,7 +1,11 @@
 """Unit tests for the filters, levels, distance, match score and duplicate key. Run: python3 -m unittest -v"""
+import io
+import json
 import os
 import sys
 import unittest
+from datetime import timedelta
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import geo  # noqa: E402
@@ -85,6 +89,49 @@ class Score(unittest.TestCase):
     def test_unknown_distance(self):
         s, why = watch.score(job('Mechanical Engineer', miles=None))
         self.assertNotIn(' mi', why)
+
+
+class Feed(unittest.TestCase):
+    C = next(c for c in watch.CFG['companies'] if c['ats'] == 'apify')
+
+    def ask(self, cache, jobs=()):
+        """Runs the fetcher with a stand-in for the network; returns (request body or None, rows)."""
+        sent = []
+
+        def fake(req, timeout):
+            sent.append(json.loads(req.data))
+            return io.BytesIO(json.dumps(list(jobs)).encode())
+        with mock.patch.dict(os.environ, APIFY_TOKEN='test'), mock.patch('urllib.request.urlopen', fake), mock.patch.object(watch, 'log'):
+            rows = watch.apify(self.C, cache)
+        return (sent[0] if sent else None), rows
+
+    def test_asks_once_a_day_and_refreshes(self):
+        ago = lambda h: (watch.now() - timedelta(hours=h)).isoformat()
+        cache = {}
+        self.assertEqual(self.ask(cache)[0]['timeRange'], '6m')
+        self.assertIsNone(self.ask(cache)[0])  # second run the same day costs nothing
+        self.assertEqual(self.ask({'_apify': dict(last=ago(24), full=ago(48))})[0]['timeRange'], '24h')
+        self.assertEqual(self.ask({'_apify': dict(last=ago(70), full=ago(90))})[0]['timeRange'], '7d')
+        self.assertEqual(self.ask({'_apify': dict(last=ago(24), full=ago(24 * 14))})[0]['timeRange'], '6m')
+
+    def test_no_token_no_request(self):
+        with mock.patch.dict(os.environ, clear=True), mock.patch('urllib.request.urlopen') as u, mock.patch.object(watch, 'log'):
+            self.assertEqual(watch.apify(self.C, {}), [])
+        u.assert_not_called()
+
+    def test_roles_filed_under_our_names(self):
+        job = dict(id=7, title='Propulsion Engineer I', organization='Blue Origin LLC', url='https://x.test/1',
+                   locations_normalized=['Kent, Washington, United States'], date_posted='2026-12-26T10:00:00')
+        with mock.patch.dict(watch.FETCH, apify=lambda c, k: self.ask({}, [job, dict(job, id=8, organization='Other Co')])[1]):
+            _, total, hits, err = watch.check((self.C, {}))
+        self.assertIsNone(err)
+        self.assertEqual([(h['id'], h['company'], h['sector']) for h in hits], [('FJ|7', 'Blue Origin', 'aero')])
+        self.assertLess(watch.job_miles(hits[0]), 25)
+
+    def test_companies_exist(self):
+        blocked = {c['name'] for c in watch.CFG['companies'] if c.get('blocked')}
+        self.assertLessEqual(set(self.C['orgs'].values()), blocked)
+        self.assertEqual(self.C['name'], watch.FEED)
 
 
 class CompanyKey(unittest.TestCase):

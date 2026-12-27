@@ -378,6 +378,7 @@ function foundLabel(j) {
 }
 function via(j) {
   if (j.source === 'page') return ' · from their careers page';
+  if (j.id.startsWith('FJ|')) return ' · via Fantastic.jobs';
   if (j.id.startsWith('AZ|')) return ' · via Adzuna';
   if (j.id.startsWith('ALL|')) return ' · via DirectEmployers';
   return '';
@@ -563,7 +564,7 @@ function viewCompanies() {
 }
 function footer() {
   const sweeps = data.companies.filter((c) => /sweep|search\)/i.test(c.name)).length;
-  return `<footer>Watching ${data.companies.length - sweeps + data.pages.length} Seattle-area companies twice a day (${data.companies.length - sweeps} job boards, ${data.pages.length} careers pages), plus ${sweeps} searches across every Washington employer. Senior, staff and principal roles and anything over 50 miles from Seattle are left out. Saved and hidden roles stay on this phone.</footer>`;
+  return `<footer>Watching ${data.companies.length - sweeps + data.pages.length} Seattle-area companies twice a day (${data.companies.length - sweeps} job boards, ${data.pages.length} careers pages), plus ${sweeps} wider searches across Washington employers. Senior, staff and principal roles and anything over 50 miles from Seattle are left out. Saved and hidden roles stay on this phone.</footer>`;
 }
 
 const TABS = [['jobs', 'Jobs', 'brief'], ['saved', 'Saved', 'bookmark'], ['news', 'News', 'news'], ['companies', 'Companies', 'building']];

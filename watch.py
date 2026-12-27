@@ -10,7 +10,7 @@ Runs on GitHub Actions twice a day (.github/workflows/watch.yml).
 Companies and filters live in companies.json. History lives in data/seen.json.
 """
 import geo
-import html, json, os, re, subprocess, sys, threading, time, urllib.parse
+import html, json, os, re, subprocess, sys, threading, time, urllib.parse, urllib.request
 from datetime import datetime, timedelta
 from concurrent.futures import ThreadPoolExecutor
 from zoneinfo import ZoneInfo
@@ -433,6 +433,48 @@ def adzuna(c, cache):
     return out
 
 
+FEED = 'Blocked companies (Fantastic.jobs search)'  # its count swings daily by design
+
+
+def apify(c, cache):
+    """Fantastic.jobs feed on Apify: new Washington engineering roles at companies whose own boards we can't read.
+    Needs APIFY_TOKEN (GitHub secret); skipped quietly without it. Every job returned costs credit, so it is asked
+    once a day for the last day's jobs, plus a full list of open roles every `refresh_days` to confirm what is still open."""
+    token = os.environ.get('APIFY_TOKEN')
+    if not token:
+        log('Fantastic.jobs: no token set yet, skipping')
+        return []
+    st = cache.get('_apify', {})
+    since = lambda k: (now() - datetime.fromisoformat(st[k])).total_seconds() / 3600 if st.get(k) else 1e9
+    if since('last') < 20:
+        log('Fantastic.jobs: already asked today, skipping')
+        return []
+    full = since('full') >= c['refresh_days'] * 24
+    limit = c['full_limit'] if full else c['daily_limit']
+    body = dict(timeRange='6m' if full else '24h' if since('last') <= 30 else '7d', limit=limit, locationSearch=['Washington, United States'],
+                titleSearch=['engineer:*'], titleExclusionSearch=c['skip_titles'], organizationSearch=[f'{k}:*' for k in c['orgs']])
+    # no retry: a repeated request would be charged again
+    req = urllib.request.Request('https://api.apify.com/v2/acts/fantastic-jobs~career-site-job-listing-api/run-sync-get-dataset-items',
+                                 json.dumps(body).encode(), {'Authorization': f'Bearer {token}', 'Content-Type': 'application/json'})
+    with urllib.request.urlopen(req, timeout=300) as r:
+        rows = json.load(r)
+    log(f"Fantastic.jobs: {len(rows)} jobs ({body['timeRange']}, limit {limit})")
+    stamp = now().isoformat(timespec='minutes')
+    cache['_apify'] = dict(last=stamp, full=stamp if full else st.get('full'))
+    return apify_rows(rows, c['orgs'])
+
+
+def apify_rows(rows, orgs):
+    """Feed records -> rows filed under our own company names, so they merge with roles already listed."""
+    out = []
+    for j in rows:
+        org = (j.get('organization') or '').lower()
+        co = next((name for k, name in orgs.items() if org.startswith(k.lower())), None)
+        if co:
+            out.append((str(j['id']), j.get('title') or '', '; '.join(j.get('locations_normalized') or []), j.get('url') or '', co, (j.get('date_posted') or '')[:10]))
+    return out
+
+
 def adp(c, cache):
     """ADP Workforce Now career center (public JSON, 20 per page)."""
     base = ('https://workforcenow.adp.com/mascsr/default/careercenter/public/events/staffing/v1/job-requisitions'
@@ -455,7 +497,7 @@ def adp(c, cache):
     return out
 
 
-FETCH = dict(radancy=radancy, phenom=phenom, adp=adp, adzuna=adzuna, dejobs_all=dejobs_all, dejobs=dejobs, json=jsonfeed, gem=gem, smartrecruiters=smartrecruiters, workable=workable, eightfold=eightfold, oracle=oracle, greenhouse=greenhouse, ashby=ashby, lever=lever, breezy=breezy, rippling=rippling, ukg=ukg, workday=workday, amazon=amazon)
+FETCH = dict(apify=apify, radancy=radancy, phenom=phenom, adp=adp, adzuna=adzuna, dejobs_all=dejobs_all, dejobs=dejobs, json=jsonfeed, gem=gem, smartrecruiters=smartrecruiters, workable=workable, eightfold=eightfold, oracle=oracle, greenhouse=greenhouse, ashby=ashby, lever=lever, breezy=breezy, rippling=rippling, ukg=ukg, workday=workday, amazon=amazon)
 
 
 def sector_of(c, title):
@@ -479,7 +521,7 @@ def watched_by_board(company):
     if _WATCH is None:
         _WATCH = {}
         for c in CFG['companies']:
-            if c['ats'] in ('dejobs_all', 'adzuna') or c.get('blocked'):
+            if c['ats'] in ('dejobs_all', 'adzuna', 'apify') or c.get('blocked'):
                 continue  # blocked boards: let the statewide feeds fill in their roles
             for n in [c['name'], c.get('company', '')] + c.get('aliases', []):
                 k = _ckey(n.split(' / ')[0])
@@ -517,7 +559,7 @@ def check(args):
                     continue  # big mixed feed: keep only clearly hardware-side titles
                 if watched_by_board(co):
                     continue  # already covered by that company's own board
-                hits.append(dict(id=f"{'AZ' if c['ats'] == 'adzuna' else 'ALL'}|{i}", company=co, sector=sector_for_company(co, t), title=' '.join(t.split()),
+                hits.append(dict(id=f"{dict(adzuna='AZ', apify='FJ').get(c['ats'], 'ALL')}|{i}", company=co, sector=sector_for_company(co, t), title=' '.join(t.split()),
                                  location=l, url=u, source='sweep', posted=row[5] if len(row) > 5 else ''))
             else:
                 hits.append(dict(id=f"{c['name']}|{i}", company=c['name'], sector=sector_of(c, t), title=' '.join(t.split()), location=l, url=u))
@@ -1024,7 +1066,7 @@ def main():
             b['ok'] = run_id[:16]
             # a board that suddenly lists a fifth of its usual postings has often moved to a new site (Brooks, Dec 2026)
             b['peak'] = max(total, int(b.get('peak', 0) * 0.97))
-            b['shrank'] = b['peak'] >= 10 and total <= b['peak'] // 5
+            b['shrank'] = name != FEED and b['peak'] >= 10 and total <= b['peak'] // 5
         if err:
             state['fails'][name] = state['fails'].get(name, 0) + 1
             failed.append(name)

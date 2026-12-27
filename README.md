@@ -45,3 +45,8 @@ the posting closes. Export CSV writes them all to a spreadsheet file.
 
 Companies tab > Board status: each board's last check, last success, postings read,
 matches and error, plus the next scheduled run and a link to run it now on GitHub.
+
+Blocked companies: the Fantastic.jobs feed on Apify (`apify` in `watch.py`, secret
+`APIFY_TOKEN`) looks up companies whose boards refuse automated requests. Each job costs
+credit (1.2 cents on the free plan, $5 a month), so it asks once a day for new roles and
+every 13 days for the full list of open ones. Limits are in `companies.json`.
