@@ -1,13 +1,14 @@
 Wednesday Dec 30
-10 new roles today: 0 energy, 2 aero/space, 8 other
+14 new roles today: 0 energy, 4 aero/space, 10 other
 - Puget Sound Naval Shipyard: SUPERVISORY NUCLEAR ENGINEER/HEALTH PHYSICIST
+- SpaceX / Starlink: Process Safety Engineer, Satellites
 - SpaceX / Starlink: Optical Transceiver Engineer - High Speed Links, Satellites (Starlink)
+- SpaceX / Starlink: Hardware Reliability Engineer (Starlink)
 - Accura Engineering: Project Engineer- Anchorage
 - Amazon: Quality Assurance Engineer II - AMZ27724.1
-- American Bridge Company: Project Engineer
-- Kymeta: Debug Test Engineer
-- PAE: Entry-Level Electrical Engineer
-- Shimmick Construction Co.: Project Engineer
-...and 2 more
+- Amazon: Design Innovation Engineer, WWEI Design Innovation
+- Amazon: Design Innovation Engineer, WWEI Design Innovation
+...and 6 more
+Careers pages that changed: PACCAR
 5 news stories about Seattle hardware companies raising money or expanding (News tab)
 Tap OK to open the full list.
